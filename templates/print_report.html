@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="{{ 'en' if is_en else 'fa' }}" dir="{{ 'ltr' if is_en else 'rtl' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'ZarinPal Merchant Decision Intelligence & Executive Report' if is_en else 'گزارش رسمی هوش تجاری و تصمیم‌گیری پذیرندگان زرین‌پال' }}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --font-family: {% if is_en %}'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif{% else %}'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif{% endif %};
+            --primary: #1e293b;
+            --accent-gold: #d97706;
+            --accent-emerald: #16a34a;
+            --accent-rose: #dc2626;
+            --accent-blue: #2563eb;
+            --bg-gray: #f8fafc;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Top Action Bar (hidden in print) */
+        .action-bar {
+            width: 100%;
+            max-width: 210mm;
+            background: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-print {
+            background: #d97706;
+            color: #fff;
+            border: none;
+            padding: 0.6rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .btn-close {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* Printable Document Sheet (A4 Sized) */
+        .document-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: #fff;
+            padding: 15mm;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Document Header */
+        .doc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 1rem;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .badge-zarin {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: #fff;
+            font-weight: 900;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+        .doc-title-box h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .doc-title-box p {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .doc-meta {
+            text-align: {{ 'right' if is_en else 'left' }};
+            font-size: 0.75rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        /* Filter Banner */
+        .filter-banner {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-{{ 'left' if is_en else 'right' }}: 4px solid var(--accent-gold);
+            padding: 0.6rem 1rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Section Headings */
+        .section-heading {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary);
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 0.35rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* KPI Scorecard Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+        .kpi-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.85rem;
+            background: #fafafa;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+        .kpi-box-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .kpi-box-val {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .kpi-box-sub {
+            font-size: 0.68rem;
+            color: #94a3b8;
+        }
+
+        /* Styled Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        th {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            padding: 0.5rem 0.65rem;
+            text-align: {{ 'left' if is_en else 'right' }};
+            border: 1px solid var(--primary);
+        }
+        td {
+            padding: 0.45rem 0.65rem;
+            border: 1px solid var(--border);
+            color: #1e293b;
+        }
+        tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        /* Badges */
+        .badge-crit {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.68rem;
+        }
+        .badge-high {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.68rem;
+        }
+        .badge-med {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.68rem;
+        }
+
+        /* Document Footer */
+        .doc-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+
+        /* Print Media Queries */
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .action-bar {
+                display: none !important;
+            }
+            .document-page {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 0;
+                width: 100%;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 15mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Action Bar -->
+    <div class="action-bar">
+        <div>
+            <strong style="color: var(--primary); font-size: 1rem;">🖨️ {{ 'Print Preview & Save PDF (ZarinPal Official Report)' if is_en else 'پیش‌نمایش چاپ و ذخیره PDF گزارش رسمی زرین‌پال' }}</strong>
+            <span style="font-size: 0.8rem; color: #64748b; margin-{{ 'left' if is_en else 'right' }}: 0.5rem;">({{ 'A4 Format with High-Density Layout' if is_en else 'فرمت استاندارد A4 با جدول‌بندی فارسی' }})</span>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <button class="btn-print" onclick="window.print()">
+                <span>🖨️ {{ 'Print / Save PDF' if is_en else 'چاپ یا ذخیره PDF' }}</span>
+            </button>
+            <button class="btn-close" onclick="window.close()">{{ 'Close' if is_en else 'بستن' }}</button>
+        </div>
+    </div>
+
+    <!-- Printable A4 Document Sheet -->
+    <div class="document-page">
+
+        <!-- Document Header -->
+        <header class="doc-header">
+            <div class="header-logo">
+                <span class="badge-zarin">ZARINPAL</span>
+                <div class="doc-title-box">
+                    <h1>{{ 'Executive Decision Intelligence & Merchant Analytics' if is_en else 'گزارش راهبردی هوش تجاری و تصمیم‌گیری پذیرندگان' }}</h1>
+                    <p>ZarinPal Merchant Intelligence Engine | Hackathon Edition</p>
+                </div>
+            </div>
+            <div class="doc-meta">
+                <div>{{ 'Doc Reference:' if is_en else 'شماره سند:' }} <strong>ZRN-{{ report_id }}</strong></div>
+                <div>{{ 'Report Date:' if is_en else 'تاریخ گزارش:' }} <strong>{{ report_date }}</strong></div>
+                <div>{{ 'Analytics Engine:' if is_en else 'موتور تحلیلی:' }} <strong>DuckDB OLAP (2.21M Txs)</strong></div>
+            </div>
+        </header>
+
+        <!-- Filter Banner -->
+        <div class="filter-banner">
+            <div>
+                <span>{{ 'Filter Scope:' if is_en else 'محدوده گزارش:' }}</span>
+                <strong>{{ 'Category:' if is_en else 'صنف:' }} {{ category_title }} | {{ 'Merchant:' if is_en else 'پذیرنده:' }} {{ merchant_title }}</strong>
+            </div>
+            <div>
+                <span>{{ 'Active Merchants:' if is_en else 'پذیرندگان فعال:' }} <strong>{{ kpi.active_merchants }}</strong> | {{ 'Terminals:' if is_en else 'پایانه‌ها:' }} <strong>{{ kpi.active_terminals }}</strong></span>
+            </div>
+        </div>
+
+        <!-- Section 1: KPIs -->
+        <div class="section-heading">{{ '📊 1. Executive Performance KPIs' if is_en else '📊 ۱. شاخص‌های کلیدی عملکرد (Executive KPIs)' }}</div>
+        <div class="kpi-grid">
+            <div class="kpi-box">
+                <span class="kpi-box-title">{{ 'Verified GMV' if is_en else 'حجم ناخالص تأیید شده (GMV)' }}</span>
+                <span class="kpi-box-val" style="color: var(--accent-gold);">{{ kpi.gmv_formatted }}</span>
+                <span class="kpi-box-sub">{{ 'Settled net cash to merchants' if is_en else 'تسویه‌شده به حساب پذیرندگان' }}</span>
+            </div>
+            <div class="kpi-box">
+                <span class="kpi-box-title">{{ 'Conversion Rate' if is_en else 'نرخ تبدیل موفقیت' }}</span>
+                <span class="kpi-box-val" style="color: var(--accent-emerald);">{{ kpi.success_rate }}%</span>
+                <span class="kpi-box-sub">{{ kpi.verified_sessions }} {{ 'verified sessions' if is_en else 'سشن تأیید شده' }}</span>
+            </div>
+            <div class="kpi-box">
+                <span class="kpi-box-title">{{ 'Total Purchase Sessions' if is_en else 'کل سشن‌های خرید' }}</span>
+                <span class="kpi-box-val">{{ kpi.total_sessions }}</span>
+                <span class="kpi-box-sub">{{ 'Avg' if is_en else 'میانگین' }} {{ kpi.avg_tries }} {{ 'tries / session' if is_en else 'تلاش در سشن' }}</span>
+            </div>
+            <div class="kpi-box" style="border-color: #fecaca; background: #fff5f5;">
+                <span class="kpi-box-title" style="color: var(--accent-rose);">{{ 'Unverified Loss' if is_en else 'ضرر تراکنش‌های تأییدنشده' }}</span>
+                <span class="kpi-box-val" style="color: var(--accent-rose);">{{ kpi.unv_loss_formatted }}</span>
+                <span class="kpi-box-sub">{{ kpi.paid_unv_sessions }} {{ 'Paid without Verify' if is_en else 'سشن Paid بدون Verify' }}</span>
+            </div>
+        </div>
+
+        <!-- Section 2: Actionable Insights -->
+        <div class="section-heading">{{ '💡 2. Actionable Insights & Revenue Recovery' if is_en else '💡 ۲. بینش‌های اقدام‌پذیر و پتانسیل احیای درآمد (Actionable Advisor)' }}</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 8%;">{{ 'ID' if is_en else 'شناسه' }}</th>
+                    <th style="width: 27%;">{{ 'Strategic Strategy' if is_en else 'عنوان راهکار استراتژیک' }}</th>
+                    <th style="width: 14%;">{{ 'Priority' if is_en else 'سطح اولویت' }}</th>
+                    <th style="width: 16%;">{{ 'Est. Recovery' if is_en else 'تخمین احیا (تومان)' }}</th>
+                    <th style="width: 35%;">{{ 'Recommended Engineering Action' if is_en else 'اقدام فنی پیشنهادی' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in insights %}
+                <tr>
+                    <td style="text-align: center; font-weight: 700;">{{ item.id }}</td>
+                    <td><strong>{{ item.title_en if is_en and item.title_en else item.title }}</strong></td>
+                    <td style="text-align: center;">
+                        {% if item.impact_level == 'CRITICAL' %}
+                        <span class="badge-crit">{{ 'CRITICAL' if is_en else 'بحرانی (CRITICAL)' }}</span>
+                        {% elif item.impact_level == 'HIGH' %}
+                        <span class="badge-high">{{ 'HIGH' if is_en else 'بالا (HIGH)' }}</span>
+                        {% else %}
+                        <span class="badge-med">{{ 'MEDIUM' if is_en else 'متوسط (MEDIUM)' }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center; font-weight: 800; color: var(--accent-emerald);">+{{ item.impact_formatted }}</td>
+                    <td style="font-size: 0.72rem; line-height: 1.4;">{{ item.recommended_action_en if is_en and item.recommended_action_en else item.recommended_action }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Section 3: Merchant Leaderboard -->
+        <div class="section-heading">{{ '🏆 3. Top Merchants Leaderboard' if is_en else '🏆 ۳. لیدربورد برترین پذیرندگان (Top Merchants)' }}</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 5%;">#</th>
+                    <th style="width: 12%;">{{ 'Merchant ID' if is_en else 'شناسه پذیرنده' }}</th>
+                    <th style="width: 25%;">{{ 'Category' if is_en else 'صنف و حوزه فعالیت' }}</th>
+                    <th style="width: 12%;">{{ 'Sessions' if is_en else 'کل سشن‌ها' }}</th>
+                    <th style="width: 12%;">{{ 'Verified' if is_en else 'سشن‌های موفق' }}</th>
+                    <th style="width: 10%;">{{ 'Conversion' if is_en else 'نرخ تبدیل' }}</th>
+                    <th style="width: 24%;">{{ 'Total Volume (Toman)' if is_en else 'مجموع فروش ناخالص (تومان)' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in merchants %}
+                <tr>
+                    <td style="text-align: center;">{{ loop.index }}</td>
+                    <td style="text-align: center;"><strong>{{ m.merchant_key }}</strong></td>
+                    <td>{{ m.category_title_en if is_en and m.category_title_en else m.category_title }}</td>
+                    <td style="text-align: center;">{{ m.total_sessions }}</td>
+                    <td style="text-align: center; color: var(--accent-emerald); font-weight: 600;">{{ m.verified_sessions }}</td>
+                    <td style="text-align: center;"><strong>{{ m.success_rate }}%</strong></td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-gold);">{{ m.gmv_formatted }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Section 4: PSP Matrix -->
+        <div class="section-heading">{{ '🗺️ 4. PSP Payment Gateway Performance Matrix' if is_en else '🗺️ ۴. ماتریس ارزیابی و عملکرد درگاه‌های پرداخت (PSP Matrix)' }}</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ 'PSP Code' if is_en else 'کد درگاه (PSP)' }}</th>
+                    <th>{{ 'Attempts' if is_en else 'تعداد تلاش‌ها' }}</th>
+                    <th>{{ 'Verified Txs' if is_en else 'تراکنش‌های موفق' }}</th>
+                    <th>{{ 'Failed Txs' if is_en else 'تراکنش‌های ناموفق' }}</th>
+                    <th>{{ 'Success Rate (%)' if is_en else 'نرخ موفقیت (%)' }}</th>
+                    <th>{{ 'Avg Init Latency (ms)' if is_en else 'میانگین تاخیر Init (ms)' }}</th>
+                    <th>{{ 'Verified Volume (Toman)' if is_en else 'مجموع فروش موفق (تومان)' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in psps %}
+                <tr>
+                    <td style="text-align: center;"><strong>{{ p.psp_code }}</strong></td>
+                    <td style="text-align: center;">{{ p.total_attempts }}</td>
+                    <td style="text-align: center; color: var(--accent-emerald);">{{ p.verified_count }}</td>
+                    <td style="text-align: center; color: var(--accent-rose);">{{ p.failed_count }}</td>
+                    <td style="text-align: center;"><strong>{{ p.success_rate }}%</strong></td>
+                    <td style="text-align: center;">{{ p.avg_init_latency_ms }} ms</td>
+                    <td style="text-align: center; font-weight: 700;">{{ p.gmv_formatted }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Section 5: Buyer Card Cohorts -->
+        <div class="section-heading">{{ '👥 5. Customer Loyalty Cohorts' if is_en else '👥 ۵. سگمنت‌بندی وفاداری خریداران (Customer Loyalty Cohorts)' }}</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ 'Buyer Cohort' if is_en else 'سگمنت خریداران' }}</th>
+                    <th>{{ 'Unique Cards' if is_en else 'تعداد کارت‌های یکتا' }}</th>
+                    <th>{{ 'Share of Users' if is_en else 'سهم از کل خریداران' }}</th>
+                    <th>{{ 'Total Txs' if is_en else 'مجموع تراکنش‌ها' }}</th>
+                    <th>{{ 'Total GMV (Toman)' if is_en else 'مجموع ارزش خرید (تومان)' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in cohorts %}
+                <tr>
+                    <td><strong>{{ c.cohort_en if is_en and c.cohort_en else c.cohort }}</strong></td>
+                    <td style="text-align: center;">{{ c.unique_cards }}</td>
+                    <td style="text-align: center;">{{ c.share_pct }}%</td>
+                    <td style="text-align: center;">{{ c.total_tx }}</td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-gold);">{{ c.gmv_formatted }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Section 6: Merchant Health Matrix -->
+        <div class="section-heading">{{ '🏛️ 6. Merchant Financial Health & 4-Quadrant Matrix' if is_en else '🏛️ ۶. ماتریس سلامت مالی و طبقه‌بندی استراتژیک پذیرندگان (Health Matrix)' }}</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ 'Strategic Quadrant' if is_en else 'کوادرانت و طبقه‌بندی استراتژیک' }}</th>
+                    <th>{{ 'Merchants Count' if is_en else 'تعداد پذیرندگان' }}</th>
+                    <th>{{ 'Volume / Financial Impact' if is_en else 'حجم مالی / میزان ریسک' }}</th>
+                    <th>{{ 'Strategic Action' if is_en else 'اقدام و مداخله پیشنهادی' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>{{ '🌟 Stars (High GMV & High Conversion)' if is_en else '🌟 ستارگان (فروش و نرخ تبدیل بالا)' }}</strong></td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-gold);">{{ health.stars_count }}</td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-emerald);">{{ health.stars_gmv }}</td>
+                    <td>{{ 'Provide tiered fee discounts and dedicated VIP support lines' if is_en else 'ارائه تخفیف پلکانی کارمزد و خط پشتیبانی اختصاصی VIP' }}</td>
+                </tr>
+                <tr>
+                    <td><strong>{{ '💸 Leakage Prone (High Volume, Heavy Reverse Losses)' if is_en else '💸 در خطر نشتی (فروش بالا اما استرداد سنگین)' }}</strong></td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-rose);">{{ health.leak_count }}</td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-rose);">{{ health.leak_loss }}</td>
+                    <td>{{ 'Immediate technical intervention & auto-verify webhook activation' if is_en else 'مداخله فنی فوری زرین‌پال و فعال‌سازی وب‌هوک Re-Verify' }}</td>
+                </tr>
+                <tr>
+                    <td><strong>{{ '🐌 Switch Constrained (Sub-optimal Conversion)' if is_en else '🐌 گرفتار افت سوئیچ (افت تبدیل ناشی از درگاه)' }}</strong></td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-blue);">{{ health.lat_count }}</td>
+                    <td style="text-align: center;">{{ '< 50% Conversion' if is_en else 'نرخ تبدیل زیر ۵۰٪' }}</td>
+                    <td>{{ 'Smart automatic switching to gateways under 150ms latency' if is_en else 'سوییچینگ خودکار ترافیک به درگاه‌های زیر ۱۵۰ms' }}</td>
+                </tr>
+                <tr>
+                    <td><strong>{{ '💤 Dormant / Emerging (<100 sessions)' if is_en else '💤 کم‌تراکنش یا در حال رشد (زیر ۱۰۰ سشن)' }}</strong></td>
+                    <td style="text-align: center; font-weight: 700; color: var(--border);">{{ health.dorm_count }}</td>
+                    <td style="text-align: center;">{{ 'Initial Scale' if is_en else 'مقیاس اولیه' }}</td>
+                    <td>{{ 'Educational email campaigns and growth promo packages' if is_en else 'ارسال راهنماهای آموزشی افزایش فروش و بسته‌های تخفیف تبلیغاتی' }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Footer -->
+        <footer class="doc-footer">
+            <span>توسعه‌یافته بر بستر معماری پرسرعت DuckDB OLAP برای چالش بزرگ هکاتون زرین‌پال</span>
+            <span>این سند حاوی اطلاعات محرمانه مالی و تصمیم‌گیری مدیریتی می‌باشد</span>
+        </footer>
+
+    </div>
+
+</body>
+</html>

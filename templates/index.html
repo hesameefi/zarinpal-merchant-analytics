@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZarinPal Merchant Intelligence & Decision Platform | پایگاه هوش تجاری زرین‌پال</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for High Performance Canvas Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.75);
+            --bg-card-hover: rgba(31, 41, 55, 0.85);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-gold: #f59e0b;
+            --accent-gold-glow: rgba(245, 158, 11, 0.25);
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-blue: #3b82f6;
+            --accent-indigo: #6366f1;
+            --accent-purple: #8b5cf6;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --bg-card-hover: rgba(241, 245, 249, 0.95);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: rgba(0, 0, 0, 0.08);
+            --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
+        }
+
+        html[dir="ltr"] {
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* Header Navigation */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(20px);
+        }
+
+        [data-theme="light"] header {
+            background: rgba(248, 250, 252, 0.85);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px var(--accent-gold-glow);
+        }
+
+        .brand-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: #ffffff;
+        }
+
+        .brand-text h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-text p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: var(--accent-emerald);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-emerald);
+            box-shadow: 0 0 10px var(--accent-emerald);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.6; }
+        }
+
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .btn-action:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-gold);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 4px 15px var(--accent-gold-glow);
+        }
+
+        .btn-export:hover {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Filter Toolbar */
+        .filter-bar {
+            padding: 0.9rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .filter-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .filter-select {
+            padding: 0.45rem 1rem;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            outline: none;
+            cursor: pointer;
+            min-width: 170px;
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 2px var(--accent-gold-glow);
+        }
+
+        .reset-filter-btn {
+            background: transparent;
+            border: 1px dashed var(--accent-rose);
+            color: var(--accent-rose);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .reset-filter-btn:hover {
+            background: rgba(244, 63, 94, 0.1);
+        }
+
+        /* Main Container */
+        main {
+            padding: 1.75rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            flex: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .active-filter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            font-size: 0.82rem;
+            font-weight: 600;
+            width: fit-content;
+        }
+
+        /* KPI Scorecard Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .kpi-card {
+            padding: 1.4rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 140px;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-gold), transparent);
+        }
+
+        .kpi-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .trace-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--accent-blue);
+            font-size: 0.72rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .trace-btn:hover {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--accent-blue);
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin: 0.4rem 0;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-subtext {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+        .col-12 { grid-column: span 12; }
+        .col-8 { grid-column: span 8; }
+        .col-6 { grid-column: span 6; }
+        .col-4 { grid-column: span 4; }
+
+        @media (max-width: 1024px) {
+            .col-8, .col-6, .col-4 { grid-column: span 12; }
+        }
+
+        .chart-box {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            min-height: 380px;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            min-height: 280px;
+        }
+
+        /* Actionable Advisor Section */
+        .advisor-section {
+            padding: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-emerald);
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .insight-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.75rem;
+            position: relative;
+        }
+
+        .insight-card:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+
+        .insight-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .insight-badge-critical {
+            background: rgba(244, 63, 94, 0.15);
+            color: var(--accent-rose);
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .insight-badge-high {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-gold);
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .insight-badge-medium {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--accent-blue);
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .insight-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .insight-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .insight-action {
+            background: rgba(59, 130, 246, 0.1);
+            border-right: 3px solid var(--accent-blue);
+            padding: 0.6rem 0.75rem;
+            font-size: 0.78rem;
+            color: var(--text-primary);
+            border-radius: 0 6px 6px 0;
+            line-height: 1.5;
+        }
+
+        html[dir="ltr"] .insight-action {
+            border-right: none;
+            border-left: 3px solid var(--accent-blue);
+            border-radius: 6px 0 0 6px;
+        }
+
+        .insight-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .impact-toman {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--accent-emerald);
+        }
+
+        /* Interactive Simulator Panel 2.0 */
+        .sim-box {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(17, 24, 39, 0.9) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .sim-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            cursor: pointer;
+            accent-color: var(--accent-blue);
+        }
+
+        .sim-result-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-emerald);
+            padding: 1.25rem;
+            border-radius: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .sim-result-val {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--accent-emerald);
+        }
+
+        /* Leaderboard Category Tabs */
+        .category-tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cat-tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            border-radius: 9999px;
+            cursor: pointer;
+        }
+
+        .cat-tab-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-gold);
+        }
+
+        .cat-tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            border-color: #f59e0b;
+            box-shadow: 0 2px 10px var(--accent-gold-glow);
+        }
+
+        .table-box {
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 0.85rem;
+        }
+
+        html[dir="ltr"] table {
+            text-align: left;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-weight: 600;
+            padding: 0.85rem 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        tr:hover td {
+            background: var(--bg-card-hover);
+        }
+
+        .rank-medal {
+            font-size: 1.1rem;
+            display: inline-block;
+            margin-left: 0.3rem;
+        }
+
+        /* Floating AI Co-Pilot Widget (Circular) */
+        .ai-copilot-fab {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 90;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #ec4899, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.45);
+            animation: pulse-fab 3s infinite;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+        }
+
+        html[dir="ltr"] .ai-copilot-fab {
+            left: auto;
+            right: 2rem;
+        }
+
+        @keyframes pulse-fab {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 30px rgba(245, 158, 11, 0.45); }
+            50% { transform: scale(1.08); box-shadow: 0 12px 35px rgba(236, 72, 153, 0.65); }
+        }
+
+        .ai-fab-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+
+        .ai-chat-window {
+            position: fixed;
+            bottom: 6rem;
+            left: 2rem;
+            z-index: 95;
+            width: 420px;
+            max-width: calc(100vw - 4rem);
+            height: 580px;
+            max-height: calc(100vh - 8rem);
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-gold);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        html[dir="ltr"] .ai-chat-window {
+            left: auto;
+            right: 2rem;
+        }
+
+        .ai-chat-window.active {
+            display: flex;
+            animation: slideUp 0.25s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ai-chat-header {
+            padding: 1rem 1.25rem;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(99, 102, 241, 0.15));
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ai-header-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .ai-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f59e0b, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .ai-badge-status {
+            font-size: 0.7rem;
+            color: var(--accent-emerald);
+            display: block;
+        }
+
+        .close-chat-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .ai-chips-bar {
+            display: flex;
+            gap: 0.4rem;
+            padding: 0.6rem 1rem;
+            overflow-x: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--border-color);
+            scrollbar-width: none;
+        }
+
+        .ai-chip {
+            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 9999px;
+            cursor: pointer;
+        }
+
+        .ai-chip:hover {
+            color: var(--accent-gold);
+            border-color: var(--accent-gold);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .ai-chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            font-size: 0.85rem;
+        }
+
+        .ai-msg {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+        }
+
+        .ai-msg-bot {
+            align-self: flex-start;
+        }
+
+        .ai-msg-user {
+            align-self: flex-end;
+        }
+
+        .ai-msg-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 14px;
+            line-height: 1.6;
+        }
+
+        .ai-msg-bot .ai-msg-bubble {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-bottom-right-radius: 2px;
+        }
+
+        html[dir="ltr"] .ai-msg-bot .ai-msg-bubble {
+            border-bottom-right-radius: 14px;
+            border-bottom-left-radius: 2px;
+        }
+
+        .ai-msg-user .ai-msg-bubble {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            border-bottom-left-radius: 2px;
+        }
+
+        html[dir="ltr"] .ai-msg-user .ai-msg-bubble {
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 2px;
+        }
+
+        .ai-chat-input-area {
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ai-input {
+            flex: 1;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.6rem 0.85rem;
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .ai-input:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .ai-send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.75rem;
+            max-width: 700px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: right;
+        }
+
+        html[dir="ltr"] .modal-box {
+            text-align: left;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .code-box {
+            background: #060911;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.85rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: #38bdf8;
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+            margin: 0.5rem 0 1rem 0;
+        }
+
+        footer {
+            padding: 1.5rem 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media print {
+            .modal-backdrop,
+            .ai-copilot-fab,
+            .ai-chat-window,
+            header,
+            .filter-bar,
+            .active-filter-badge {
+                display: none !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <!-- Header Navigation -->
+    <header>
+        <a href="/" class="brand-logo">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="brand-text">
+                <h1 id="txtLogoTitle">هوش تجاری پذیرندگان</h1>
+                <p id="txtLogoSub">ZarinPal Merchant Intelligence Engine</p>
+            </div>
+        </a>
+
+        <div class="header-actions">
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                <span id="txtStatusPill">۲,۲۱۳,۲۸۹ رکورد فعال (DuckDB OLAP)</span>
+            </div>
+
+            <!-- Language Switcher -->
+            <button class="btn-action" onclick="toggleLanguage()" id="btnLangToggle">
+                <span id="langFlag">🇬🇧</span>
+                <span id="langText">English</span>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button class="btn-action" onclick="toggleTheme()">
+                <span>🌓</span>
+                <span id="themeText">حالت روشن</span>
+            </button>
+
+            <!-- 1-Click Executive Dossier Trigger -->
+            <button class="btn-action" onclick="openExecutiveDossier()" id="btnDossier" style="background: linear-gradient(135deg, #f59e0b, #8b5cf6); color: #fff; border: 1px solid rgba(245, 158, 11, 0.4); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25); font-weight: 700;">
+                <span>🏛️</span>
+                <span id="txtDossierBtn">پرونده استراتژیک مدیرعامل</span>
+            </button>
+
+            <!-- Export Full Report Modal Trigger -->
+            <button class="btn-action btn-export" onclick="exportReport()">
+                <span>📥</span>
+                <span id="exportBtnText">خروجی گزارش</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Global Dynamic Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <span class="filter-label" id="txtFilterLabel">⚡ فیلتر بلادرنگ داده‌ها:</span>
+            
+            <select class="filter-select" id="categoryFilter" onchange="onCategoryChange()">
+                <option value="">همه اصناف (کل ۵ صنف)</option>
+            </select>
+
+            <select class="filter-select" id="merchantFilter" onchange="loadDashboardData()">
+                <option value="">همه پذیرندگان (کل ۲.۲M تراکنش)</option>
+            </select>
+
+            <button class="reset-filter-btn" onclick="resetFilters()" id="txtResetFilterBtn">🔄 بازنشانی فیلتر</button>
+        </div>
+        <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);"><span id="txtLatencyLabel">نرخ پاسخ‌دهی موتور DuckDB:</span> <strong id="latencyBadge" style="color: var(--accent-emerald);">~12ms</strong></span>
+        </div>
+    </div>
+
+    <main>
+
+        <div class="active-filter-badge" id="filterStatusBadge" style="display: none;">
+            <span id="filterStatusText">فیلتر فعال است</span>
+            <button onclick="resetFilters()" id="txtClearFilterBtn" style="background: transparent; border: none; color: var(--accent-rose); cursor: pointer; font-size: 0.8rem; font-weight: 700;">✕ حذف فیلتر</button>
+        </div>
+
+        <!-- 1. Executive KPI Scorecard -->
+        <section class="kpi-grid">
+            <div class="glass-panel kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="txtKpiGmvTitle">حجم ناخالص تأیید شده (GMV)</span>
+                    <button class="trace-btn" onclick="openTraceModal('gmv')" id="btnTraceGmv">🔍 بازرسی داده</button>
+                </div>
+                <div class="kpi-value" id="kpiGmv">۵۱۶.۵ میلیارد تومان</div>
+                <div class="kpi-subtext" id="kpiGmvSub">تومان وجه نقد تسویه‌شده به پذیرندگان</div>
+            </div>
+
+            <div class="glass-panel kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="txtKpiSuccessTitle">نرخ تبدیل موفقیت (Conversion Rate)</span>
+                    <button class="trace-btn" onclick="openTraceModal('success_rate')" id="btnTraceSuccess">🔍 بازرسی داده</button>
+                </div>
+                <div class="kpi-value" id="kpiSuccessRate">۴۹.۷۲٪</div>
+                <div class="kpi-subtext" id="kpiSuccessSub">۱,۰۲۵,۶۵۵ سشن کاملاً تأیید شده (Verified)</div>
+            </div>
+
+            <div class="glass-panel kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="txtKpiSessionsTitle">کل سشن‌های خرید (Sessions)</span>
+                    <button class="trace-btn" onclick="openTraceModal('sessions')" id="btnTraceSessions">🔍 بازرسی داده</button>
+                </div>
+                <div class="kpi-value" id="kpiSessions">۲,۰۶۲,۸۳۹</div>
+                <div class="kpi-subtext" id="kpiSessionsSub">میانگین ۱.۰۷ تلاش در هر سشن</div>
+            </div>
+
+            <div class="glass-panel kpi-card" style="border-color: rgba(244, 63, 94, 0.3);">
+                <div class="kpi-header">
+                    <span class="kpi-title" style="color: var(--accent-rose);" id="txtKpiUnvTitle">ضرر تراکنش‌های تأییدنشده</span>
+                    <button class="trace-btn" onclick="openTraceModal('unverified_loss')" id="btnTraceUnv">🔍 بازرسی داده</button>
+                </div>
+                <div class="kpi-value" style="color: var(--accent-rose);" id="kpiUnvLoss">۹.۸ میلیارد تومان</div>
+                <div class="kpi-subtext" id="kpiUnvLossSub">Paid بدون Verify (مسترد شده به خریدار)</div>
+            </div>
+        </section>
+
+        <!-- 2. Visual Analytics Grid (6 Calibrated Charts - MOVED UP) -->
+        <section class="charts-grid">
+            <!-- Chart 1: Time Series Trend -->
+            <div class="glass-panel chart-box col-8">
+                <div class="chart-header">
+                    <span class="chart-title" id="txtTrendChartTitle">📈 روند زمانی فروش و نرخ موفقیت سشن‌ها</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);" id="txtTrendChartSub">تفکیک روزانه بر حسب تومان و درصد</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Funnel Chart -->
+            <div class="glass-panel chart-box col-4">
+                <div class="chart-header">
+                    <span class="chart-title" id="txtFunnelChartTitle">🍩 قیف تبدیل چرخه پرداخت (Funnel)</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);" id="txtFunnelChartSub">تحلیل نقاط افت خریدار</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="funnelChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 3: Category Benchmarking & Market Share (NOVEL PILLAR) -->
+            <div class="glass-panel chart-box col-6">
+                <div class="chart-header">
+                    <span class="chart-title" id="txtCategoryBenchmarkTitle">📊 تناسب‌سنجی و سهم بازار اصناف (Category Benchmark)</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);" id="txtCategoryBenchmarkSub">مقایسه سهم فروش و شاخص عملکرد نسبت به میانگین بازار</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="categoryBenchmarkChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 4: Customer Loyalty & Card Cohorts -->
+            <div class="glass-panel chart-box col-6">
+                <div class="chart-header">
+                    <span class="chart-title" id="txtLoyaltyChartTitle">👥 وفاداری و سگمنت خریداران (Card Cohorts)</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);" id="repeatRateBadge">نرخ خرید مجدد: ۳۱.۷٪</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="loyaltyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 5: PSP Matrix Chart -->
+            <div class="glass-panel chart-box col-6">
+                <div class="chart-header">
+                    <span class="chart-title" id="txtPspChartTitle">🗺️ عملکرد درگاه‌ها (PSP Success & Volume)</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);" id="txtPspChartSub">مقایسه نرخ موفقیت درگاه‌ها در این فیلتر</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="pspChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 6: Retry Dynamic Chart -->
+            <div class="glass-panel chart-box col-6">
+                <div class="chart-header">
+                    <span class="chart-title" id="txtRetryChartTitle">🔄 رفتارشناسی تلاش‌های مجدد (Retry Dynamics)</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);" id="txtRetryChartSub">نرخ نجات سشن‌ها در تلاش ۲ و ۳</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="retryChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Dynamic Actionable Business Growth Advisor (Filter-Aware) -->
+        <section class="glass-panel advisor-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <span id="txtAdvisorTitle">💡 مشاور هوشمند رشد درآمد و رفع نشتی مالی</span>
+                    <span class="section-badge" id="txtAdvisorBadge">بینش‌های اقدام‌پذیر با اثر ملموس</span>
+                </div>
+                <span style="font-size: 0.85rem; color: var(--text-secondary);"><span id="txtTotalRecoveryLabel">پتانسیل کل احیای درآمد:</span> <strong style="color: var(--accent-emerald);" id="totalRecoveryToman">+۲۴.۴ میلیارد تومان</strong></span>
+            </div>
+
+            <div class="insights-grid" id="insightsContainer"></div>
+        </section>
+
+        <!-- 4. Interactive Revenue Simulator 2.0 (Enhanced with 4 Sliders & ROI) -->
+        <section class="glass-panel sim-box">
+            <div class="section-header">
+                <div class="section-title">
+                    <span id="txtSimTitle">🎮 شبیه‌ساز تعاملی افزایش درآمد پذیرنده ۲.۰ (Interactive Revenue Simulator)</span>
+                    <span class="section-badge" style="background: var(--accent-blue); color: #fff;" id="txtSimBadge">محاسبه بلادرنگ</span>
+                </div>
+                <span style="font-size: 0.8rem; color: var(--text-muted);" id="txtSimSub">اسلایدرها را جابجا کنید تا اثر پیاده‌سازی راهکارها را ببینید</span>
+            </div>
+            <div class="sim-grid">
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span id="txtSimRoutingLabel">میزان پوشش مسیریابی هوشمند درگاه‌ها:</span>
+                        <strong id="simRoutingVal" style="color: var(--accent-blue);">۷۰٪</strong>
+                    </div>
+                    <input type="range" class="sim-slider" id="simRoutingSlider" min="0" max="100" value="70" oninput="updateSimulation()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span id="txtSimVerifyLabel">درصد رفع خطای عدم Verify خودکار:</span>
+                        <strong id="simVerifyVal" style="color: var(--accent-gold);">۸۰٪</strong>
+                    </div>
+                    <input type="range" class="sim-slider" id="simVerifySlider" min="0" max="100" value="80" oninput="updateSimulation()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span id="txtSimRetryLabel">نرخ ارتقای تلاش مجدد در سبد خرید:</span>
+                        <strong id="simRetryVal" style="color: var(--accent-emerald);">۵۰٪</strong>
+                    </div>
+                    <input type="range" class="sim-slider" id="simRetrySlider" min="0" max="100" value="50" oninput="updateSimulation()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <span id="txtSimLatencyLabel">بهینه‌سازی تاخیر و Pre-fetching توکن:</span>
+                        <strong id="simLatencyVal" style="color: var(--accent-indigo);">۶۰٪</strong>
+                    </div>
+                    <input type="range" class="sim-slider" id="simLatencySlider" min="0" max="100" value="60" oninput="updateSimulation()">
+                </div>
+
+                <div class="sim-result-box" style="grid-column: 1 / -1;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary);" id="txtSimResultLabel">درآمد افزوده تخمینی در این تنظیمات:</span>
+                    <span class="sim-result-val" id="simResultVal">+۱۸.۲ میلیارد تومان</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Interactive Side-by-Side Deep Comparator & AI Verdict -->
+        <section class="glass-card comparator-box" id="comparatorSection" style="padding: 1.75rem; margin-top: 1.5rem;">
+            <div class="chart-header" style="margin-bottom: 1.25rem;">
+                <div>
+                    <h2 class="chart-title" style="display: flex; align-items: center; gap: 0.5rem;" id="txtCompareTitle">
+                        <span>⚖️</span> ابزار مقایسه تطبیقی دوگانه و تناسب‌سنجی دستی (Side-by-Side Deep Comparator)
+                    </h2>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;" id="txtCompareSub">
+                        مقایسه رو‌در‌رو و بی‌درنگ دو صنف، دو پذیرنده یا دو درگاه به همراه داوری تحلیلی هوش مصنوعی بر اساس ۲.۲۱ میلیون رکورد
+                    </p>
+                </div>
+                <div style="display: flex; gap: 0.5rem;" id="compareModePills">
+                    <button class="cat-tab-btn active" onclick="setCompareMode('category')" id="cmpModeCat">صنف به صنف</button>
+                    <button class="cat-tab-btn" onclick="setCompareMode('merchant')" id="cmpModeMerch">پذیرنده به پذیرنده</button>
+                    <button class="cat-tab-btn" onclick="setCompareMode('psp')" id="cmpModePsp">درگاه به درگاه (PSP)</button>
+                </div>
+            </div>
+
+            <!-- Comparator Selector Bar -->
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; background: var(--bg-secondary); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+                <div style="flex: 1; min-width: 220px;">
+                    <label style="font-size: 0.8rem; font-weight: 700; color: var(--accent-blue); display: block; margin-bottom: 0.4rem;" id="lblEntityA">
+                        🔵 موجودیت اول (مبنا A):
+                    </label>
+                    <select class="filter-select" id="selectEntityA" onchange="runComparison()" style="width: 100%;"></select>
+                </div>
+
+                <div style="font-size: 1.4rem; font-weight: 900; color: var(--text-muted); padding-top: 1.2rem;">
+                    ⚡ VS ⚡
+                </div>
+
+                <div style="flex: 1; min-width: 220px;">
+                    <label style="font-size: 0.8rem; font-weight: 700; color: var(--accent-gold); display: block; margin-bottom: 0.4rem;" id="lblEntityB">
+                        🟡 موجودیت دوم (مقایسه B):
+                    </label>
+                    <select class="filter-select" id="selectEntityB" onchange="runComparison()" style="width: 100%;"></select>
+                </div>
+
+                <div style="padding-top: 1.2rem;">
+                    <button class="btn-action" onclick="runComparison()" style="background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; font-weight: 700; padding: 0.6rem 1.2rem;">
+                        <span>⚖️</span> <span id="txtRunCmpBtn">محاسبه و داوری هوش مصنوعی</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Comparison Results Grid -->
+            <div id="comparisonResultsContainer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                <!-- Card Entity A -->
+                <div class="glass-card" id="cardEntityA" style="padding: 1.25rem; border-left: 4px solid var(--accent-blue);">
+                    <h3 id="cmpTitleA" style="font-size: 1.1rem; font-weight: 800; color: var(--accent-blue); margin-bottom: 1rem;">موجودیت A</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpGmvA">فروش ناخالص (GMV)</div><div class="kpi-value" id="valCmpGmvA" style="font-size: 1.15rem; color: #fff;">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpSrA">نرخ تبدیل نهایی</div><div class="kpi-value" id="valCmpSrA" style="font-size: 1.15rem; color: var(--accent-emerald);">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpLossA">نشتی تاییدنشده (ضرر)</div><div class="kpi-value" id="valCmpLossA" style="font-size: 1.15rem; color: var(--accent-rose);">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpTicketA">میانگین ارزش سبد</div><div class="kpi-value" id="valCmpTicketA" style="font-size: 1.15rem; color: var(--accent-gold);">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpLatA">تاخیر پاسخ‌دهی (Latency)</div><div class="kpi-value" id="valCmpLatA" style="font-size: 1.15rem; color: var(--accent-blue);">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpPspA">درگاه ترجیحی</div><div class="kpi-value" id="valCmpPspA" style="font-size: 1.15rem; color: #cbd5e1;">-</div></div>
+                    </div>
+                </div>
+
+                <!-- Card Entity B -->
+                <div class="glass-card" id="cardEntityB" style="padding: 1.25rem; border-left: 4px solid var(--accent-gold);">
+                    <h3 id="cmpTitleB" style="font-size: 1.1rem; font-weight: 800; color: var(--accent-gold); margin-bottom: 1rem;">موجودیت B</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpGmvB">فروش ناخالص (GMV)</div><div class="kpi-value" id="valCmpGmvB" style="font-size: 1.15rem; color: #fff;">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpSrB">نرخ تبدیل نهایی</div><div class="kpi-value" id="valCmpSrB" style="font-size: 1.15rem; color: var(--accent-emerald);">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpLossB">نشتی تاییدنشده (ضرر)</div><div class="kpi-value" id="valCmpLossB" style="font-size: 1.15rem; color: var(--accent-rose);">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpTicketB">میانگین ارزش سبد</div><div class="kpi-value" id="valCmpTicketB" style="font-size: 1.15rem; color: var(--accent-gold);">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpLatB">تاخیر پاسخ‌دهی (Latency)</div><div class="kpi-value" id="valCmpLatB" style="font-size: 1.15rem; color: var(--accent-blue);">-</div></div>
+                        <div class="kpi-box" style="padding: 0.75rem;"><div class="kpi-title" id="lblCmpPspB">درگاه ترجیحی</div><div class="kpi-value" id="valCmpPspB" style="font-size: 1.15rem; color: #cbd5e1;">-</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Comparative Verdict Box -->
+            <div id="aiVerdictBox" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(99, 102, 241, 0.12) 100%); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 1.25rem;">
+                <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem;">
+                    <span style="font-size: 1.4rem;">🤖</span>
+                    <strong style="font-size: 0.95rem; color: var(--accent-gold);" id="txtVerdictHeading">حکم نهایی و داوری تحلیلی هوش مصنوعی:</strong>
+                </div>
+                <div id="aiVerdictContent" style="font-size: 0.85rem; line-height: 1.8; color: var(--text-primary);">
+                    در حال آماده‌سازی تحلیل مقایسه‌ای...
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Merchant Financial Health 4-Quadrant Matrix -->
+        <section class="glass-card" id="healthMatrixSection" style="padding: 1.75rem; margin-top: 1.5rem;">
+            <div class="chart-header" style="margin-bottom: 1.25rem;">
+                <div>
+                    <h2 class="chart-title" style="display: flex; align-items: center; gap: 0.5rem;" id="txtMatrixTitle">
+                        <span>🎯</span> ماتریس سلامت مالی و دسته‌بندی استراتژیک پذیرندگان (Merchant Health 4-Quadrant Matrix)
+                    </h2>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;" id="txtMatrixSub">
+                        دسته‌بندی هوشمند تمام پذیرندگان شبکه بر اساس حجم فروش، نرخ تبدیل و ریسک نشتی درآمد جهت اتخاذ تصمیمات مدیریتی
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.25rem;" id="healthMatrixGrid">
+                <!-- Stars Quadrant -->
+                <div class="glass-card" style="padding: 1.4rem; border-top: 4px solid var(--accent-gold); background: rgba(245, 158, 11, 0.05); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong style="font-size: 1.05rem; color: var(--accent-gold);" id="txtStarsTitle">🌟 ستارگان (Stars)</strong>
+                            <span class="badge" style="background: rgba(245, 158, 11, 0.25); color: var(--accent-gold); font-size: 0.75rem; padding: 0.25rem 0.6rem;" id="cntStars">۰ پذیرنده</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem; line-height: 1.5;" id="subStars">حجم فروش بالا و نرخ تبدیل موفق بالاتر از ۵۸٪</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 0.85rem;" id="gmvStars">- تومان</div>
+                        <div style="font-size: 0.78rem; color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12); padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; border-right: 3px solid var(--accent-emerald);" id="actStars">
+                            <strong>💡 اقدام پیشنهادی:</strong> ارائه تخفیف پلکانی کارمزد و خط پشتیبانی VIP
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.4rem;">نمونه پذیرندگان برتر:</div>
+                        <div id="listStars" style="display: flex; flex-wrap: wrap; gap: 0.35rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Leakage Prone Quadrant -->
+                <div class="glass-card" style="padding: 1.4rem; border-top: 4px solid var(--accent-rose); background: rgba(244, 63, 94, 0.05); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong style="font-size: 1.05rem; color: var(--accent-rose);" id="txtLeakTitle">💸 در خطر نشتی (Leakage)</strong>
+                            <span class="badge" style="background: rgba(244, 63, 94, 0.25); color: var(--accent-rose); font-size: 0.75rem; padding: 0.25rem 0.6rem;" id="cntLeak">۰ پذیرنده</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem; line-height: 1.5;" id="subLeak">فروش بالا اما استرداد سنگین به علت عدم ارسال Verify</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: var(--accent-rose); margin-bottom: 0.85rem;" id="lossLeak">- تومان ضرر</div>
+                        <div style="font-size: 0.78rem; color: var(--accent-rose); background: rgba(244, 63, 94, 0.12); padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; border-right: 3px solid var(--accent-rose);" id="actLeak">
+                            <strong>⚠️ اقدام اضطراری:</strong> مداخله فنی فوری و راه‌اندازی وب‌هوک Re-Verify
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.4rem;">بیشترین نشتی سرمایه:</div>
+                        <div id="listLeak" style="display: flex; flex-wrap: wrap; gap: 0.35rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Latency Choked Quadrant -->
+                <div class="glass-card" style="padding: 1.4rem; border-top: 4px solid var(--accent-blue); background: rgba(59, 130, 246, 0.05); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong style="font-size: 1.05rem; color: var(--accent-blue);" id="txtLatTitle">🐌 افت سوئیچ (Degrading)</strong>
+                            <span class="badge" style="background: rgba(59, 130, 246, 0.25); color: var(--accent-blue); font-size: 0.75rem; padding: 0.25rem 0.6rem;" id="cntLat">۰ پذیرنده</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem; line-height: 1.5;" id="subLat">نرخ تبدیل زیر ۵۰٪ به دلیل تاخیر بالا یا خطای PSP</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 0.85rem;" id="gmvLat">- تومان</div>
+                        <div style="font-size: 0.78rem; color: var(--accent-blue); background: rgba(59, 130, 246, 0.12); padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; border-right: 3px solid var(--accent-blue);" id="actLat">
+                            <strong>🔄 سوییچینگ هوشمند:</strong> هدایت خودکار تراکنش‌ها به درگاه‌های زیر ۱۵۰ms
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.4rem;">نیازمند بهینه‌سازی درگاه:</div>
+                        <div id="listLat" style="display: flex; flex-wrap: wrap; gap: 0.35rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Dormant Quadrant -->
+                <div class="glass-card" style="padding: 1.4rem; border-top: 4px solid var(--text-muted); background: rgba(148, 163, 184, 0.05); display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong style="font-size: 1.05rem; color: var(--text-secondary);" id="txtDormTitle">💤 در حال رشد (Dormant)</strong>
+                            <span class="badge" style="background: rgba(148, 163, 184, 0.25); color: var(--text-secondary); font-size: 0.75rem; padding: 0.25rem 0.6rem;" id="cntDorm">۰ پذیرنده</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem; line-height: 1.5;" id="subDorm">پذیرندگان با تراکنش‌های اولیه یا زیر ۱۰۰ سشن</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-bottom: 0.85rem;" id="gmvDorm">- تومان</div>
+                        <div style="font-size: 0.78rem; color: var(--text-secondary); background: rgba(148, 163, 184, 0.12); padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; border-right: 3px solid var(--text-muted);" id="actDorm">
+                            <strong>📈 برنامه رشد:</strong> کمپین‌های آموزشی افزایش فروش و بسته‌های تبلیغاتی
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.4rem;">پذیرندگان این دسته:</div>
+                        <div id="listDorm" style="display: flex; flex-wrap: wrap; gap: 0.35rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Category-Tabbed Merchant Leaderboard (Moved to bottom of main) -->
+        <section class="glass-panel table-box" style="margin-top: 1.5rem;">
+            <div class="section-header">
+                <div>
+                    <span class="chart-title" id="txtMerchantsTableTitle">🏆 لیدربورد برترین پذیرندگان (Top Merchants)</span>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;" id="txtMerchantsTableSub">رتبه‌بندی پذیرندگان بر اساس حجم کل فروش ناخالص (GMV)</p>
+                </div>
+            </div>
+
+            <!-- Category Tab Pills -->
+            <div class="category-tabs-bar" id="categoryTabsContainer">
+                <button class="cat-tab-btn active" onclick="selectLeaderboardCategory('')" id="tabAll">همه اصناف (All)</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th id="thRank">رتبه</th>
+                        <th id="thMerchantKey">شناسه پذیرنده</th>
+                        <th id="thCategory">صنف و حوزه فعالیت</th>
+                        <th id="thSessions">کل سشن‌ها</th>
+                        <th id="thVerified">تراکنش‌های موفق</th>
+                        <th id="thSuccessRate">نرخ تبدیل</th>
+                        <th id="thAvgTicket">میانگین سبد خرید</th>
+                        <th id="thTotalGmv">مجموع فروش (تومان)</th>
+                    </tr>
+                </thead>
+                <tbody id="merchantsTableBody"></tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <!-- Floating AI Co-Pilot Widget (Circular) -->
+    <div class="ai-copilot-fab" id="aiCopilotFab" onclick="toggleAIChat()" title="دستیار هوش مصنوعی زرین‌پال">
+        <span class="ai-fab-icon">🤖</span>
+    </div>
+
+    <!-- AI Chat Window -->
+    <div class="ai-chat-window" id="aiChatWindow">
+        <div class="ai-chat-header">
+            <div class="ai-header-info">
+                <div class="ai-avatar">🤖</div>
+                <div>
+                    <strong style="font-size: 0.95rem; color: #fff;" id="txtAiChatTitle">دستیار تحلیلی زرین‌پال</strong>
+                    <span class="ai-badge-status" id="txtAiChatSub">اتصال زنده به ۲.۲M تراکنش (DuckDB + Gemini)</span>
+                </div>
+            </div>
+            <button class="close-chat-btn" onclick="toggleAIChat()">&times;</button>
+        </div>
+
+        <!-- Quick Starter Suggestion Chips -->
+        <div class="ai-chips-bar" id="aiChipsBar">
+            <button class="ai-chip" onclick="askAiChip('بزرگترین نشتی درآمد مربوط به چیست؟')">💸 علت نشتی درآمد؟</button>
+            <button class="ai-chip" onclick="askAiChip('کدام صنف بیشترین فروش ناخالص را دارد؟')">🏆 پرفروش‌ترین صنف؟</button>
+            <button class="ai-chip" onclick="askAiChip('عملکرد درگاه‌های مختلف PSP چگونه است؟')">🗺️ بهترین درگاه PSP؟</button>
+            <button class="ai-chip" onclick="askAiChip('راهکار فوری برای افزایش نرخ تبدیل چیست؟')">🚀 راهکار افزایش تبدیل؟</button>
+        </div>
+
+        <!-- Chat Message List -->
+        <div class="ai-chat-messages" id="aiChatMessages">
+            <div class="ai-msg ai-msg-bot">
+                <div class="ai-msg-bubble" id="txtAiWelcomeMsg">
+                    سلام! من دستیار هوش تجاری زرین‌پال هستم. آماده‌ام به هر سوالی درباره ۲.۲ میلیون تراکنش، نشتی‌های مالی، رفتار خریداران و بهینه‌سازی فروش پاسخ بدم. چه تحلیلی نیاز دارید؟
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="ai-chat-input-area">
+            <input type="text" class="ai-input" id="aiChatInput" placeholder="سوال تحلیلی خود را بنویسید..." onkeypress="handleAiEnter(event)">
+            <button class="ai-send-btn" id="btnAiSend" onclick="sendAiMessage()">
+                <span>➤</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Data Traceability Modal -->
+    <div class="modal-backdrop" id="traceModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="modal-title" id="txtTraceModalTitle">شفافیت محاسبات و بازرسی داده</span>
+                <button class="close-modal" onclick="closeTraceModal()">&times;</button>
+            </div>
+            <div>
+                <p id="modalDesc" style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem; color: var(--text-secondary);"></p>
+                
+                <h4 id="txtTraceFormulaLabel" style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text-primary);">📐 فرمول ریاضی محاسبه:</h4>
+                <div class="code-box" id="modalFormula"></div>
+
+                <h4 id="txtTraceSqlLabel" style="font-size: 0.85rem; font-weight: 700; margin-top: 1rem; margin-bottom: 0.4rem; color: var(--text-primary);">💻 کوئری دقیق SQL (اجرا روی DuckDB):</h4>
+                <div class="code-box" id="modalSql"></div>
+
+                <h4 id="txtTraceSampleLabel" style="font-size: 0.85rem; font-weight: 700; margin-top: 1rem; margin-bottom: 0.4rem; color: var(--text-primary);">🔍 نمونه رکوردهای خام مبنای محاسبه (۱۰ رکورد):</h4>
+                <div class="code-box" id="modalSample" style="max-height: 180px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Report Modal -->
+    <div class="modal-backdrop" id="exportModal">
+        <div class="modal-box" style="max-width: 550px;">
+            <div class="modal-header">
+                <span class="modal-title" id="txtExportModalTitle">📥 دریافت خروجی گزارش تحلیلی</span>
+                <button class="close-modal" onclick="closeExportModal()">&times;</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem 0;">
+                <p id="txtExportModalSub" style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+                    فرمت مورد نظر خود را برای استخراج داده‌های وضعیت فعلی فیلترها انتخاب کنید:
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <!-- Option 1: Excel Workbook (.xlsx) -->
+                    <button class="glass-panel export-option-btn" onclick="downloadExcelReport()" style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-color: rgba(16, 185, 129, 0.3); cursor: pointer; background: rgba(16, 185, 129, 0.05); width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-size: 1.5rem;">📊</span>
+                            <div>
+                                <strong style="color: var(--accent-emerald); font-size: 0.95rem; display: block;" id="txtExcelOptTitle">دانلود فایل رسمی اکسل چندبرگه‌ای (Excel .xlsx)</strong>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);" id="txtExcelOptSub">شامل ۴ شیت تفکیک‌شده راست‌به‌چپ (RTL)، فرمت‌بندی اعداد سه‌رقمی، لیدربورد و تحلیل درگاه‌ها</span>
+                            </div>
+                        </div>
+                        <span style="font-size: 1.1rem; color: var(--accent-emerald);">↓</span>
+                    </button>
+
+                    <!-- Option 2: Print / PDF -->
+                    <button class="glass-panel export-option-btn" onclick="printReport()" style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-color: rgba(59, 130, 246, 0.3); cursor: pointer; background: rgba(59, 130, 246, 0.05); width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-size: 1.5rem;">📄</span>
+                            <div>
+                                <strong style="color: var(--accent-blue); font-size: 0.95rem; display: block;" id="txtPdfOptTitle">چاپ یا ذخیره به عنوان PDF رسمی</strong>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);" id="txtPdfOptSub">قالب‌بندی بهینه‌شده مناسب اسناد چاپی و جلسات هیئت مدیره</span>
+                            </div>
+                        </div>
+                        <span style="font-size: 1.1rem; color: var(--accent-blue);">🖨️</span>
+                    </button>
+
+                    <!-- Option 3: Developer JSON -->
+                    <button class="glass-panel export-option-btn" onclick="downloadJsonReport()" style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-color: rgba(245, 158, 11, 0.3); cursor: pointer; background: rgba(245, 158, 11, 0.05); width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-size: 1.5rem;">💻</span>
+                            <div>
+                                <strong style="color: var(--accent-gold); font-size: 0.95rem; display: block;" id="txtJsonOptTitle">خروجی ساختاریافته JSON (برای توسعه‌دهندگان)</strong>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);" id="txtJsonOptSub">پاسخ خام REST API جهت یکپارچه‌سازی و اتوماسیون داده‌ها</span>
+                            </div>
+                        </div>
+                        <span style="font-size: 1.1rem; color: var(--accent-gold);">↗</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Executive AI Dossier Modal -->
+    <div class="modal-backdrop" id="dossierModal">
+        <div class="modal-box" style="max-width: 880px;">
+            <div class="modal-header">
+                <span class="modal-title" style="display: flex; align-items: center; gap: 0.5rem;" id="modalDossierTitle">
+                    <span>🏛️</span> پرونده استراتژیک و سند تصمیم‌گیری مدیرعامل (Executive AI Dossier)
+                </span>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <button class="btn-action" onclick="printExecutiveDossier()" style="font-size: 0.75rem; padding: 0.35rem 0.75rem; background: var(--bg-card); border-color: var(--accent-blue); color: var(--accent-blue); cursor: pointer;">🖨️ چاپ / ذخیره PDF رسمی</button>
+                    <button class="close-modal" onclick="closeExecutiveDossier()">&times;</button>
+                </div>
+            </div>
+            <div id="dossierKpiSummary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;"></div>
+            <div id="dossierContentArea" style="line-height: 1.9; font-size: 0.88rem; color: var(--text-primary); background: var(--bg-card); padding: 1.25rem; border-radius: 12px; border: 1px solid var(--border-color); max-height: 55vh; overflow-y: auto;">
+                در حال پردازش پرونده استراتژیک توسط موتور هوش تجاری...
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p id="txtFooter">توسعه یافته بر بستر معماری پرسرعت DuckDB OLAP برای چالش بزرگ هکاتون زرین‌پال | پایگاه داده حاوی ۲.۲۱ میلیون رکورد تراکنش واقعی</p>
+    </footer>
+
+    <script>
+        let allFiltersData = { categories: [], merchants: [] };
+        let currentOverviewData = null;
+        let selectedLeaderboardCat = "";
+        let trendChartInst = null;
+        let funnelChartInst = null;
+        let categoryBenchmarkChartInst = null;
+        let pspChartInst = null;
+        let retryChartInst = null;
+        let loyaltyChartInst = null;
+        let currentLang = localStorage.getItem('zarin_lang') || 'fa';
+
+        const I18N = {
+            fa: {
+                langFlag: '🇬🇧',
+                langText: 'English',
+                logoTitle: 'هوش تجاری پذیرندگان',
+                logoSub: 'ZarinPal Merchant Intelligence Engine',
+                statusPill: '۲,۲۱۳,۲۸۹ رکورد فعال (DuckDB OLAP)',
+                themeDark: 'حالت روشن',
+                themeLight: 'حالت تیره',
+                exportBtn: 'خروجی گزارش',
+                filterLabel: '⚡ فیلتر بلادرنگ داده‌ها:',
+                allCategories: 'همه اصناف (کل ۵ صنف)',
+                allMerchants: 'همه پذیرندگان (کل ۲.۲M تراکنش)',
+                resetFilter: '🔄 بازنشانی فیلتر',
+                latencyLabel: 'نرخ پاسخ‌دهی موتور DuckDB:',
+                clearFilter: '✕ حذف فیلتر',
+                filterActive: 'فیلتر فعال: ',
+                kpiGmvTitle: 'حجم ناخالص تأیید شده (GMV)',
+                kpiGmvSub: 'تومان وجه نقد تسویه‌شده به پذیرندگان',
+                kpiSuccessTitle: 'نرخ تبدیل موفقیت (Conversion Rate)',
+                kpiSuccessSubSuffix: ' سشن کاملاً تأیید شده (Verified)',
+                kpiSessionsTitle: 'کل سشن‌های خرید (Sessions)',
+                kpiSessionsSubPrefix: 'میانگین ',
+                kpiSessionsSubSuffix: ' تلاش در هر سشن',
+                kpiUnvTitle: 'ضرر تراکنش‌های تأییدنشده',
+                kpiUnvSubSuffix: ' سشن Paid بدون Verify (مسترد شده)',
+                traceBtn: '🔍 بازرسی داده',
+                trendChartTitle: '📈 روند زمانی فروش و نرخ موفقیت سشن‌ها',
+                trendChartSub: 'تفکیک روزانه بر حسب تومان و درصد',
+                funnelChartTitle: '🍩 قیف تبدیل چرخه پرداخت (Funnel)',
+                funnelChartSub: 'تحلیل نقاط افت خریدار',
+                categoryBenchmarkTitle: '📊 تناسب‌سنجی و سهم بازار اصناف (Category Benchmark)',
+                categoryBenchmarkSub: 'مقایسه سهم فروش و شاخص عملکرد نسبت به میانگین بازار',
+                loyaltyChartTitle: '👥 وفاداری و سگمنت خریداران (Card Cohorts)',
+                repeatRatePrefix: 'نرخ خرید مجدد: ',
+                repeatRateCardsSuffix: ' کارت',
+                pspChartTitle: '🗺️ عملکرد درگاه‌ها (PSP Success & Volume)',
+                pspChartSub: 'مقایسه نرخ موفقیت درگاه‌ها در این فیلتر',
+                retryChartTitle: '🔄 رفتارشناسی تلاش‌های مجدد (Retry Dynamics)',
+                retryChartSub: 'نرخ نجات سشن‌ها در تلاش ۲ و ۳',
+                advisorTitle: '💡 مشاور هوشمند رشد درآمد و رفع نشتی مالی',
+                advisorBadge: 'بینش‌های اقدام‌پذیر با اثر ملموس',
+                totalRecoveryLabel: 'پتانسیل کل احیای درآمد:',
+                simTitle: '🎮 شبیه‌ساز تعاملی افزایش درآمد پذیرنده ۲.۰ (Interactive Revenue Simulator)',
+                simBadge: 'محاسبه بلادرنگ',
+                simSub: 'اسلایدرها را جابجا کنید تا اثر پیاده‌سازی راهکارها را ببینید',
+                simRoutingLabel: 'میزان پوشش مسیریابی هوشمند درگاه‌ها:',
+                simVerifyLabel: 'درصد رفع خطای عدم Verify خودکار:',
+                simRetryLabel: 'نرخ ارتقای تلاش مجدد در سبد خرید:',
+                simLatencyLabel: 'بهینه‌سازی تاخیر و Pre-fetching توکن:',
+                simResultLabel: 'درآمد افزوده تخمینی در این تنظیمات:',
+                merchantsTableTitle: '🏆 لیدربورد برترین پذیرندگان (Top Merchants)',
+                merchantsTableSub: 'رتبه‌بندی پذیرندگان بر اساس حجم کل فروش ناخالص (GMV)',
+                thRank: 'رتبه',
+                thMerchantKey: 'شناسه پذیرنده',
+                thCategory: 'صنف و حوزه فعالیت',
+                thSessions: 'کل سشن‌ها',
+                thVerified: 'تراکنش‌های موفق',
+                thSuccessRate: 'نرخ تبدیل',
+                thAvgTicket: 'میانگین سبد خرید',
+                thTotalGmv: 'مجموع فروش (تومان)',
+                noRecordsFound: 'رکوردی برای این فیلتر یافت نشد.',
+                impactCrit: 'اثر بحرانی',
+                impactHigh: 'اثر بالا',
+                impactMed: 'اثر متوسط',
+                recActionLabel: '🎯 اقدام پیشنهادی:',
+                recEstLabel: 'تخمین احیا: +',
+                queryTraceBtn: 'استعلام کوئری',
+                funnelYLabel: 'درصد پیشروی در قیف (٪)',
+                trendGmvLabel: 'حجم فروش (میلیون تومان)',
+                trendSuccessLabel: 'نرخ موفقیت (٪)',
+                pspSuccessLabel: 'نرخ موفقیت درگاه (٪)',
+                retrySessionsLabel: 'تعداد سشن‌ها',
+                retrySuccessLabel: 'نرخ موفقیت در این تلاش (٪)',
+                catGmvShareLabel: 'سهم از حجم کل فروش بازار (٪)',
+                catSuccessRateLabel: 'نرخ موفقیت صنف (٪)',
+                exportModalTitle: '📥 دریافت خروجی گزارش تحلیلی',
+                exportModalSub: 'فرمت مورد نظر خود را برای استخراج داده‌های وضعیت فعلی فیلترها انتخاب کنید:',
+                excelOptTitle: 'دانلود فایل رسمی اکسل چندبرگه‌ای (Excel .xlsx)',
+                excelOptSub: 'شامل ۴ شیت تفکیک‌شده راست‌به‌چپ (RTL)، فرمت‌بندی اعداد سه‌رقمی، لیدربورد و تحلیل درگاه‌ها',
+                pdfOptTitle: 'چاپ یا ذخیره به عنوان PDF رسمی',
+                pdfOptSub: 'قالب‌بندی بهینه‌شده مناسب اسناد چاپی و جلسات هیئت مدیره',
+                jsonOptTitle: 'خروجی ساختاریافته JSON (برای توسعه‌دهندگان)',
+                jsonOptSub: 'پاسخ خام REST API جهت یکپارچه‌سازی و اتوماسیون داده‌ها',
+                traceModalTitle: 'شفافیت محاسبات و بازرسی داده',
+                traceFormulaLabel: '📐 فرمول ریاضی محاسبه:',
+                traceSqlLabel: '💻 کوئری دقیق SQL (اجرا روی DuckDB):',
+                traceSampleLabel: '🔍 نمونه رکوردهای خام مبنای محاسبه (۱۰ رکورد):',
+                aiFabLabel: 'دستیار هوش مصنوعی',
+                aiChatTitle: 'دستیار تحلیلی زرین‌پال',
+                aiChatSub: 'اتصال زنده به ۲.۲M تراکنش (DuckDB + Gemini)',
+                aiWelcomeMsg: 'سلام! من دستیار هوش تجاری زرین‌پال هستم. آماده‌ام به هر سوالی درباره ۲.۲ میلیون تراکنش، نشتی‌های مالی، رفتار خریداران و بهینه‌سازی فروش پاسخ بدم. چه تحلیلی نیاز دارید؟',
+                aiInputPlaceholder: 'سوال تحلیلی خود را بنویسید...',
+                footerText: 'توسعه یافته بر بستر معماری پرسرعت DuckDB OLAP برای چالش بزرگ هکاتون زرین‌پال | پایگاه داده حاوی ۲.۲۱ میلیون رکورد تراکنش واقعی'
+            },
+            en: {
+                langFlag: '🇮🇷',
+                langText: 'فارسی',
+                logoTitle: 'Merchant Intelligence',
+                logoSub: 'ZarinPal Decision Engine',
+                statusPill: '2,213,289 Live Records (DuckDB OLAP)',
+                themeDark: 'Light Mode',
+                themeLight: 'Dark Mode',
+                exportBtn: 'Export Report',
+                filterLabel: '⚡ Real-Time Data Filter:',
+                allCategories: 'All Categories (All 5 Categories)',
+                allMerchants: 'All Merchants (2.2M Txs)',
+                resetFilter: '🔄 Reset Filters',
+                latencyLabel: 'DuckDB Engine Latency:',
+                clearFilter: '✕ Clear Filter',
+                filterActive: 'Active Filter: ',
+                kpiGmvTitle: 'Verified Gross Volume (GMV)',
+                kpiGmvSub: 'Tomans settled net cash to merchants',
+                kpiSuccessTitle: 'Success Conversion Rate',
+                kpiSuccessSubSuffix: ' fully Verified sessions',
+                kpiSessionsTitle: 'Total Purchase Sessions',
+                kpiSessionsSubPrefix: 'Avg ',
+                kpiSessionsSubSuffix: ' tries per session',
+                kpiUnvTitle: 'Unverified Session Loss',
+                kpiUnvSubSuffix: ' Paid without Verify (Refunded)',
+                traceBtn: '🔍 Audit Data',
+                trendChartTitle: '📈 Sales Volume & Success Rate Trend',
+                trendChartSub: 'Daily volume in Tomans and conversion %',
+                funnelChartTitle: '🍩 Payment Lifecycle Funnel',
+                funnelChartSub: 'Buyer drop-off analysis',
+                categoryBenchmarkTitle: '📊 Category Market Share & Performance Benchmark',
+                categoryBenchmarkSub: 'Cross-industry market contribution and conversion benchmark',
+                loyaltyChartTitle: '👥 Customer Loyalty & Card Cohorts',
+                repeatRatePrefix: 'Repeat Customer Rate: ',
+                repeatRateCardsSuffix: ' cards',
+                pspChartTitle: '🗺️ PSP Gateway Performance Matrix',
+                pspChartSub: 'Success rate comparison across PSPs in this filter',
+                retryChartTitle: '🔄 Multi-Try Recovery Dynamics',
+                retryChartSub: 'Session recovery rate on retry 2 & 3',
+                advisorTitle: '💡 Revenue Growth & Loss Prevention Advisor',
+                advisorBadge: 'Actionable Insights with Measurable ROI',
+                totalRecoveryLabel: 'Total Revenue Recovery Potential:',
+                simTitle: '🎮 Interactive Merchant Revenue Simulator 2.0',
+                simBadge: 'Real-Time Simulation',
+                simSub: 'Adjust sliders to simulate revenue recovery impact',
+                simRoutingLabel: 'Smart Routing Coverage:',
+                simVerifyLabel: 'Auto-Verify Webhook Recovery Rate:',
+                simRetryLabel: 'In-Session Retry Boost Rate:',
+                simLatencyLabel: 'Peak Latency & Token Optimization:',
+                simResultLabel: 'Estimated Additional Revenue:',
+                merchantsTableTitle: '🏆 Top Merchants Leaderboard',
+                merchantsTableSub: 'Ranked by total verified sales volume (GMV)',
+                thRank: '#',
+                thMerchantKey: 'Merchant ID',
+                thCategory: 'Business Category',
+                thSessions: 'Total Sessions',
+                thVerified: 'Verified Txs',
+                thSuccessRate: 'Conversion',
+                thAvgTicket: 'Avg Ticket Size',
+                thTotalGmv: 'Total Sales (Toman)',
+                noRecordsFound: 'No records found for this filter.',
+                impactCrit: 'CRITICAL IMPACT',
+                impactHigh: 'HIGH IMPACT',
+                impactMed: 'MEDIUM IMPACT',
+                recActionLabel: '🎯 Recommended Action:',
+                recEstLabel: 'Est. Recovery: +',
+                queryTraceBtn: 'Audit SQL Query',
+                funnelYLabel: 'Funnel Progression Rate (%)',
+                trendGmvLabel: 'Sales Volume (Million Toman)',
+                trendSuccessLabel: 'Success Rate (%)',
+                pspSuccessLabel: 'PSP Success Rate (%)',
+                retrySessionsLabel: 'Session Count',
+                retrySuccessLabel: 'Success Rate on this Try (%)',
+                catGmvShareLabel: 'Market GMV Share (%)',
+                catSuccessRateLabel: 'Category Success Rate (%)',
+                exportModalTitle: '📥 Export Analytics Report',
+                exportModalSub: 'Select your preferred export format for the current active filters:',
+                excelOptTitle: 'Download Official Multi-Sheet Excel (.xlsx)',
+                excelOptSub: 'Includes 4 structured sheets, formatted numbers, merchant leaderboard, and PSP analytics',
+                pdfOptTitle: 'Official PDF Document / Print',
+                pdfOptSub: 'Executive A4 layout optimized for boardroom presentations and printing',
+                jsonOptTitle: 'Structured JSON Export (For Developers)',
+                jsonOptSub: 'Raw REST API payload for automated data pipeline integrations',
+                traceModalTitle: 'Data Transparency & Audit Inspector',
+                traceFormulaLabel: '📐 Mathematical Formula:',
+                traceSqlLabel: '💻 Exact SQL Query (DuckDB Engine):',
+                traceSampleLabel: '🔍 Raw Sample Rows from Source (10 Records):',
+                aiFabLabel: 'AI Co-Pilot Assistant',
+                aiChatTitle: 'ZarinPal AI Analytics Co-Pilot',
+                aiChatSub: 'Live Connection to 2.2M Txs (DuckDB + Gemini)',
+                aiWelcomeMsg: 'Hello! I am your ZarinPal AI Analytics Co-Pilot. I can answer complex questions about 2.2M transactions, financial leakage, buyer loyalty cohorts, and growth strategies. What would you like to analyze?',
+                aiInputPlaceholder: 'Ask an analytical question...',
+                footerText: 'Engineered with high-speed DuckDB OLAP architecture for ZarinPal Hackathon Challenge | Real dataset of 2.21M transaction records'
+            }
+        };
+
+        const CATEGORY_TRANSLATIONS = {
+            "فروشگاه لوازم خانگی و صوتی تصویری": "Home Appliances & Electronics",
+            "پوشاک، مد و کیف و کفش": "Fashion, Apparel & Footwear",
+            "خدمات شبکه، هاستینگ و فناوری اطلاعات": "Network, Hosting & IT Services",
+            "مراکز آموزشی، دوره‌ها و کتاب": "Education, Courses & Books",
+            "ارائه دهندگان خدمات، مشاوره و بیمه": "Consulting, Insurance & Services",
+            "سلامت، درمان و زیبایی": "Healthcare, Medical & Beauty",
+            "کافی‌شاپ، رستوران و فست‌فود": "Café, Restaurant & Food",
+            "سوپرمارکت، هایپرمارکت و مواد غذایی": "Supermarket & Groceries",
+            "سفر، هتل و گردشگری": "Travel, Hospitality & Tourism",
+            "خیریه و امور عام‌المنفعه": "Charity & Non-Profit"
+        };
+
+        function getTranslatedCategory(catTitle) {
+            if (currentLang === 'en' && CATEGORY_TRANSLATIONS[catTitle]) {
+                return CATEGORY_TRANSLATIONS[catTitle];
+            }
+            return catTitle;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const current = body.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            const dict = I18N[currentLang];
+            document.getElementById('themeText').innerText = newTheme === 'dark' ? dict.themeDark : dict.themeLight;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'fa' ? 'en' : 'fa';
+            localStorage.setItem('zarin_lang', currentLang);
+            applyLanguage();
+            populateCategoryDropdown();
+            populateMerchantDropdown(document.getElementById('categoryFilter').value);
+            loadDashboardData();
+        }
+
+        function applyLanguage() {
+            const dict = I18N[currentLang];
+            document.documentElement.dir = currentLang === 'fa' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+
+            const setT = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined) el.innerText = val;
+            };
+
+            setT('langFlag', dict.langFlag);
+            setT('langText', dict.langText);
+            setT('txtLogoTitle', dict.logoTitle);
+            setT('txtLogoSub', dict.logoSub);
+            setT('txtStatusPill', dict.statusPill);
+            setT('exportBtnText', dict.exportBtn);
+
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            setT('themeText', isDark ? dict.themeDark : dict.themeLight);
+
+            setT('txtFilterLabel', dict.filterLabel);
+            setT('txtResetFilterBtn', dict.resetFilter);
+            setT('txtLatencyLabel', dict.latencyLabel);
+            setT('txtClearFilterBtn', dict.clearFilter);
+
+            setT('txtKpiGmvTitle', dict.kpiGmvTitle);
+            setT('txtKpiSuccessTitle', dict.kpiSuccessTitle);
+            setT('txtKpiSessionsTitle', dict.kpiSessionsTitle);
+            setT('txtKpiUnvTitle', dict.kpiUnvTitle);
+
+            setT('btnTraceGmv', dict.traceBtn);
+            setT('btnTraceSuccess', dict.traceBtn);
+            setT('btnTraceSessions', dict.traceBtn);
+            setT('btnTraceUnv', dict.traceBtn);
+
+            setT('txtTrendChartTitle', dict.trendChartTitle);
+            setT('txtTrendChartSub', dict.trendChartSub);
+            setT('txtFunnelChartTitle', dict.funnelChartTitle);
+            setT('txtFunnelChartSub', dict.funnelChartSub);
+            setT('txtCategoryBenchmarkTitle', dict.categoryBenchmarkTitle);
+            setT('txtCategoryBenchmarkSub', dict.categoryBenchmarkSub);
+            setT('txtLoyaltyChartTitle', dict.loyaltyChartTitle);
+            setT('txtPspChartTitle', dict.pspChartTitle);
+            setT('txtPspChartSub', dict.pspChartSub);
+            setT('txtRetryChartTitle', dict.retryChartTitle);
+            setT('txtRetryChartSub', dict.retryChartSub);
+
+            setT('txtAdvisorTitle', dict.advisorTitle);
+            setT('txtAdvisorBadge', dict.advisorBadge);
+            setT('txtTotalRecoveryLabel', dict.totalRecoveryLabel);
+
+            setT('txtSimTitle', dict.simTitle);
+            setT('txtSimBadge', dict.simBadge);
+            setT('txtSimSub', dict.simSub);
+            setT('txtSimRoutingLabel', dict.simRoutingLabel);
+            setT('txtSimVerifyLabel', dict.simVerifyLabel);
+            setT('txtSimRetryLabel', dict.simRetryLabel);
+            setT('txtSimLatencyLabel', dict.simLatencyLabel);
+            setT('txtSimResultLabel', dict.simResultLabel);
+
+            setT('txtMerchantsTableTitle', dict.merchantsTableTitle);
+            setT('txtMerchantsTableSub', dict.merchantsTableSub);
+            setT('thRank', dict.thRank);
+            setT('thMerchantKey', dict.thMerchantKey);
+            setT('thCategory', dict.thCategory);
+            setT('thSessions', dict.thSessions);
+            setT('thVerified', dict.thVerified);
+            setT('thSuccessRate', dict.thSuccessRate);
+            setT('thAvgTicket', dict.thAvgTicket);
+            setT('thTotalGmv', dict.thTotalGmv);
+
+            // Modals & Footer
+            setT('txtExportModalTitle', dict.exportModalTitle);
+            setT('txtExportModalSub', dict.exportModalSub);
+            setT('txtExcelOptTitle', dict.excelOptTitle);
+            setT('txtExcelOptSub', dict.excelOptSub);
+            setT('txtPdfOptTitle', dict.pdfOptTitle);
+            setT('txtPdfOptSub', dict.pdfOptSub);
+            setT('txtJsonOptTitle', dict.jsonOptTitle);
+            setT('txtJsonOptSub', dict.jsonOptSub);
+
+            setT('txtTraceModalTitle', dict.traceModalTitle);
+            setT('txtTraceFormulaLabel', dict.traceFormulaLabel);
+            setT('txtTraceSqlLabel', dict.traceSqlLabel);
+            setT('txtTraceSampleLabel', dict.traceSampleLabel);
+            
+            // AI Chatbot UI text
+            setT('txtAiFabLabel', dict.aiFabLabel);
+            setT('txtAiChatTitle', dict.aiChatTitle);
+            setT('txtAiChatSub', dict.aiChatSub);
+            setT('txtAiWelcomeMsg', dict.aiWelcomeMsg);
+            
+            const aiInp = document.getElementById('aiChatInput');
+            if (aiInp && dict.aiInputPlaceholder) aiInp.placeholder = dict.aiInputPlaceholder;
+
+            setT('txtFooter', dict.footerText);
+        }
+
+        function formatCurrency(toman) {
+            if (!toman || toman === 0) return currentLang === 'fa' ? '۰ تومان' : '0 Toman';
+            if (toman >= 1_000_000_000) {
+                const b = (toman / 1_000_000_000).toFixed(1).replace(/\.0$/, '');
+                return currentLang === 'fa' ? `${b} میلیارد تومان` : `${b}B Tomans`;
+            } else if (toman >= 1_000_000) {
+                const m = Math.round(toman / 1_000_000);
+                return currentLang === 'fa' ? `${m.toLocaleString('fa-IR')} میلیون تومان` : `${m.toLocaleString('en-US')}M Tomans`;
+            } else {
+                return currentLang === 'fa' ? `${Math.round(toman).toLocaleString('fa-IR')} تومان` : `${Math.round(toman).toLocaleString('en-US')} Toman`;
+            }
+        }
+
+        function formatNumber(num) {
+            if (num === null || num === undefined) return '0';
+            return currentLang === 'fa' ? num.toLocaleString('fa-IR') : num.toLocaleString('en-US');
+        }
+
+        async function initFilterDropdowns() {
+            try {
+                const res = await fetch('/api/filters');
+                allFiltersData = await res.json();
+                populateCategoryDropdown();
+                populateCategoryTabs();
+                populateMerchantDropdown();
+            } catch (e) {
+                console.error("Failed to init filter dropdowns:", e);
+            }
+        }
+
+        function populateCategoryDropdown() {
+            if (!allFiltersData) return;
+            const dict = I18N[currentLang];
+            const catSelect = document.getElementById('categoryFilter');
+            const cur = catSelect.value;
+            catSelect.innerHTML = `<option value="">${dict.allCategories}</option>`;
+            allFiltersData.categories.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.category_id;
+                const translatedTitle = getTranslatedCategory(c.category_title);
+                opt.innerText = currentLang === 'fa' 
+                    ? `${translatedTitle} (${c.tx_count.toLocaleString('fa-IR')} تراکنش)` 
+                    : `${translatedTitle} (${c.tx_count.toLocaleString('en-US')} txs)`;
+                catSelect.appendChild(opt);
+            });
+            if (cur) catSelect.value = cur;
+        }
+
+        function populateCategoryTabs() {
+            const container = document.getElementById('categoryTabsContainer');
+            if (!container || !allFiltersData.categories) return;
+            const allLabel = currentLang === 'fa' ? 'همه اصناف (All)' : 'All Categories';
+            container.innerHTML = `<button class="cat-tab-btn ${selectedLeaderboardCat === '' ? 'active' : ''}" onclick="selectLeaderboardCategory('')">${allLabel}</button>`;
+            
+            allFiltersData.categories.forEach(c => {
+                const title = getTranslatedCategory(c.category_title);
+                const isActive = (selectedLeaderboardCat === c.category_id) ? 'active' : '';
+                container.innerHTML += `<button class="cat-tab-btn ${isActive}" onclick="selectLeaderboardCategory('${c.category_id}')">${title}</button>`;
+            });
+        }
+
+        function selectLeaderboardCategory(catId) {
+            selectedLeaderboardCat = catId;
+            document.getElementById('categoryFilter').value = catId;
+            populateCategoryTabs();
+            populateMerchantDropdown(catId);
+            loadDashboardData();
+        }
+
+        function populateMerchantDropdown(selectedCategoryId = "") {
+            if (!allFiltersData) return;
+            const dict = I18N[currentLang];
+            const merchSelect = document.getElementById('merchantFilter');
+            const currentVal = merchSelect.value;
+            merchSelect.innerHTML = `<option value="">${dict.allMerchants}</option>`;
+            
+            const filteredMerchants = selectedCategoryId 
+                ? allFiltersData.merchants.filter(m => m.category_title === getCategoryTitleById(selectedCategoryId))
+                : allFiltersData.merchants;
+
+            filteredMerchants.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.merchant_key;
+                const gmvText = formatCurrency(m.gmv_toman);
+                const catT = getTranslatedCategory(m.category_title);
+                opt.innerText = currentLang === 'fa'
+                    ? `${m.merchant_key} - ${catT} (${m.session_count.toLocaleString('fa-IR')} سشن - ${gmvText})`
+                    : `${m.merchant_key} - ${catT} (${m.session_count.toLocaleString('en-US')} sessions - ${gmvText})`;
+                merchSelect.appendChild(opt);
+            });
+
+            if (currentVal && filteredMerchants.some(m => m.merchant_key === currentVal)) {
+                merchSelect.value = currentVal;
+            }
+        }
+
+        function getCategoryTitleById(catId) {
+            if (!allFiltersData) return "";
+            const found = allFiltersData.categories.find(c => c.category_id === catId);
+            return found ? found.category_title : "";
+        }
+
+        function onCategoryChange() {
+            const catId = document.getElementById('categoryFilter').value;
+            selectedLeaderboardCat = catId;
+            populateCategoryTabs();
+            populateMerchantDropdown(catId);
+            loadDashboardData();
+        }
+
+        function resetFilters() {
+            document.getElementById('categoryFilter').value = "";
+            document.getElementById('merchantFilter').value = "";
+            selectedLeaderboardCat = "";
+            populateCategoryTabs();
+            populateMerchantDropdown();
+            loadDashboardData();
+        }
+
+        function updateSimulation() {
+            const rVal = parseInt(document.getElementById('simRoutingSlider').value);
+            const vVal = parseInt(document.getElementById('simVerifySlider').value);
+            const retryVal = parseInt(document.getElementById('simRetrySlider').value);
+            const latVal = parseInt(document.getElementById('simLatencySlider').value);
+
+            document.getElementById('simRoutingVal').innerText = currentLang === 'fa' ? `${rVal}٪` : `${rVal}%`;
+            document.getElementById('simVerifyVal').innerText = currentLang === 'fa' ? `${vVal}٪` : `${vVal}%`;
+            document.getElementById('simRetryVal').innerText = currentLang === 'fa' ? `${retryVal}٪` : `${retryVal}%`;
+            document.getElementById('simLatencyVal').innerText = currentLang === 'fa' ? `${latVal}٪` : `${latVal}%`;
+
+            if (!currentOverviewData) return;
+            const gmv = currentOverviewData.total_verified_gmv_toman || 0;
+            const unv = currentOverviewData.total_unverified_loss_toman || 0;
+
+            const routingGain = gmv * 0.028 * (rVal / 100);
+            const verifyGain = unv * (vVal / 100);
+            const retryGain = gmv * 0.012 * (retryVal / 100);
+            const latencyGain = gmv * 0.007 * (latVal / 100);
+            const totalGain = routingGain + verifyGain + retryGain + latencyGain;
+
+            document.getElementById('simResultVal').innerText = `+${formatCurrency(totalGain)}`;
+        }
+
+        async function loadDashboardData() {
+            const merchant = document.getElementById('merchantFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const dict = I18N[currentLang];
+
+            const badge = document.getElementById('filterStatusBadge');
+            const badgeText = document.getElementById('filterStatusText');
+            if (merchant || category) {
+                badge.style.display = 'flex';
+                let txt = dict.filterActive;
+                if (category) txt += `${getTranslatedCategory(getCategoryTitleById(category))} `;
+                if (merchant) txt += ` | ${merchant}`;
+                badgeText.innerText = txt;
+            } else {
+                badge.style.display = 'none';
+            }
+
+            const params = new URLSearchParams();
+            if (merchant) params.append('merchant_key', merchant);
+            if (category) params.append('category_id', category);
+            const qs = params.toString() ? `?${params.toString()}` : '';
+
+            try {
+                // 1. Health
+                const hRes = await fetch('/api/health');
+                const hData = await hRes.json();
+                document.getElementById('latencyBadge').innerText = `${hData.query_latency_ms}ms`;
+
+                // 2. Overview
+                const oRes = await fetch(`/api/overview${qs}`);
+                const oData = await oRes.json();
+                currentOverviewData = oData;
+                
+                document.getElementById('kpiGmv').innerText = formatCurrency(oData.total_verified_gmv_toman);
+                document.getElementById('kpiGmvSub').innerText = dict.kpiGmvSub;
+
+                document.getElementById('kpiSuccessRate').innerText = currentLang === 'fa' ? `${oData.success_rate_pct}٪` : `${oData.success_rate_pct}%`;
+                document.getElementById('kpiSuccessSub').innerText = `${formatNumber(oData.verified_sessions)}${dict.kpiSuccessSubSuffix}`;
+
+                document.getElementById('kpiSessions').innerText = formatNumber(oData.total_sessions);
+                document.getElementById('kpiSessionsSub').innerText = `${dict.kpiSessionsSubPrefix}${oData.avg_tries_per_session}${dict.kpiSessionsSubSuffix}`;
+
+                document.getElementById('kpiUnvLoss').innerText = formatCurrency(oData.total_unverified_loss_toman);
+                document.getElementById('kpiUnvLossSub').innerText = `${formatNumber(oData.paid_unverified_sessions)}${dict.kpiUnvSubSuffix}`;
+
+                // Update simulation
+                updateSimulation();
+
+                // 3. Actionable Insights
+                const iRes = await fetch(`/api/actionable-insights${qs}`);
+                const iData = await iRes.json();
+                renderInsights(iData.insights);
+
+                // 4. Trends
+                const tRes = await fetch(`/api/trends${qs ? qs + '&group_by=day' : '?group_by=day'}`);
+                const tData = await tRes.json();
+                renderTrendChart(tData);
+
+                // 5. Funnel
+                const fRes = await fetch(`/api/funnel${qs}`);
+                const fData = await fRes.json();
+                renderFunnelChart(fData.funnel_stages);
+                renderRetryChart(fData.retry_dynamics);
+
+                // 6. Category Benchmark
+                const bRes = await fetch('/api/categories/benchmark');
+                const bData = await bRes.json();
+                renderCategoryBenchmarkChart(bData);
+
+                // 7. Card Loyalty Cohorts
+                const lRes = await fetch(`/api/loyalty${qs}`);
+                const lData = await lRes.json();
+                renderLoyaltyChart(lData);
+
+                // 8. PSP Routing
+                const pRes = await fetch(`/api/psp-routing${qs}`);
+                const pData = await pRes.json();
+                renderPSPChart(pData.psp_summary);
+
+                // 9. Merchants Leaderboard
+                loadLeaderboardOnly();
+
+                // 10. Merchant Financial Health 4-Quadrant Matrix
+                loadHealthMatrix();
+
+                // 11. Side-by-Side Comparator Dropdowns
+                populateCompareDropdowns();
+
+            } catch (err) {
+                console.error("Error loading dashboard data:", err);
+            }
+        }
+
+        async function loadLeaderboardOnly() {
+            const merchant = document.getElementById('merchantFilter').value;
+            const catToUse = selectedLeaderboardCat || document.getElementById('categoryFilter').value;
+            const params = new URLSearchParams();
+            if (merchant) params.append('merchant_key', merchant);
+            if (catToUse) params.append('category_id', catToUse);
+            params.append('limit', '25');
+            
+            try {
+                const mRes = await fetch(`/api/merchants?${params.toString()}`);
+                const mData = await mRes.json();
+                renderMerchantsTable(mData.merchants);
+            } catch (e) {
+                console.error("Failed to load merchants leaderboard:", e);
+            }
+        }
+
+        function renderInsights(insights) {
+            const container = document.getElementById('insightsContainer');
+            container.innerHTML = '';
+            let totalRec = 0;
+            const dict = I18N[currentLang];
+
+            insights.forEach(item => {
+                totalRec += (item.impact_toman || 0);
+                const badgeClass = item.impact_level === 'CRITICAL' ? 'insight-badge-critical' : (item.impact_level === 'HIGH' ? 'insight-badge-high' : 'insight-badge-medium');
+                const badgeText = item.impact_level === 'CRITICAL' ? dict.impactCrit : (item.impact_level === 'HIGH' ? dict.impactHigh : dict.impactMed);
+                
+                const title = currentLang === 'en' ? (item.title_en || item.title) : (item.title_fa || item.title);
+                const desc = currentLang === 'en' ? (item.details_en || item.details) : (item.details_fa || item.details);
+                const action = currentLang === 'en' ? (item.recommended_action_en || item.recommended_action) : (item.recommended_action_fa || item.recommended_action);
+
+                const card = document.createElement('div');
+                card.className = 'insight-card';
+                card.innerHTML = `
+                    <div class="insight-top">
+                        <span class="insight-title">${title}</span>
+                        <span class="${badgeClass}">${badgeText}</span>
+                    </div>
+                    <p class="insight-desc">${desc}</p>
+                    <div class="insight-action">
+                        <strong>${dict.recActionLabel}</strong> ${action}
+                    </div>
+                    <div class="insight-footer">
+                        <span class="impact-toman">${dict.recEstLabel}${formatCurrency(item.impact_toman)}</span>
+                        <button class="trace-btn" onclick="openTraceModal('custom', '${title.replace(/'/g, "\\'")}', '${(item.trace_query || '').replace(/'/g, "\\'")}')">${dict.queryTraceBtn}</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('totalRecoveryToman').innerText = `+${formatCurrency(totalRec)}`;
+        }
+
+        function renderTrendChart(data) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            if (trendChartInst) trendChartInst.destroy();
+            const dict = I18N[currentLang];
+
+            trendChartInst = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: dict.trendGmvLabel,
+                            data: data.gmv_toman.map(v => Math.round(v / 1_000_000)),
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            fill: true,
+                            tension: 0.35,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: dict.trendSuccessLabel,
+                            data: data.success_rates,
+                            borderColor: '#10b981',
+                            borderDash: [5, 5],
+                            tension: 0.2,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            position: currentLang === 'fa' ? 'right' : 'left', 
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        },
+                        y1: { 
+                            position: currentLang === 'fa' ? 'left' : 'right', 
+                            min: 0, 
+                            max: 100, 
+                            grid: { display: false },
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        },
+                        x: {
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } } }
+                    }
+                }
+            });
+        }
+
+        function renderFunnelChart(stages) {
+            const ctx = document.getElementById('funnelChart').getContext('2d');
+            if (funnelChartInst) funnelChartInst.destroy();
+            const dict = I18N[currentLang];
+
+            const STAGE_MAP = {
+                "سشن‌های ایجاد شده": { fa: "سشن‌های ایجاد شده", en: "Sessions Created" },
+                "ورود به درگاه بانکی": { fa: "ورود به درگاه بانکی", en: "Reached Gateway" },
+                "برداشت موفق از حساب خریدار": { fa: "برداشت موفق از حساب خریدار", en: "Paid at Bank" },
+                "تأیید نهایی تراکنش توسط پذیرنده": { fa: "تأیید نهایی تراکنش توسط پذیرنده", en: "Verified (Settled)" },
+                "سشن ایجاد شده": { fa: "سشن ایجاد شده", en: "Sessions Created" },
+                "ارسال به درگاه": { fa: "ارسال به درگاه", en: "Sent to Gateway" },
+                "پرداخت در درگاه": { fa: "پرداخت در درگاه", en: "Paid in Gateway" },
+                "تأیید نهایی (Verify)": { fa: "تأیید نهایی (Verify)", en: "Verified (Final)" }
+            };
+
+            const labels = stages.map(s => {
+                if (currentLang === 'en') {
+                    if (s.stage_en) return s.stage_en;
+                    if (STAGE_MAP[s.stage]) return STAGE_MAP[s.stage].en;
+                    return s.stage;
+                }
+                return (STAGE_MAP[s.stage] ? STAGE_MAP[s.stage].fa : s.stage);
+            });
+
+            funnelChartInst = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: dict.funnelYLabel,
+                        data: stages.map(s => s.pct),
+                        backgroundColor: ['#3b82f6', '#8b5cf6', '#f59e0b', '#10b981'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { 
+                        x: { 
+                            max: 100,
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        },
+                        y: {
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } } }
+                    }
+                }
+            });
+        }
+
+        function renderCategoryBenchmarkChart(bData) {
+            const ctx = document.getElementById('categoryBenchmarkChart').getContext('2d');
+            if (categoryBenchmarkChartInst) categoryBenchmarkChartInst.destroy();
+            const dict = I18N[currentLang];
+
+            const cats = bData.categories || [];
+            const labels = cats.map(c => currentLang === 'en' ? (c.category_title_en || c.category_title) : c.category_title);
+            const gmvShares = cats.map(c => c.gmv_share_pct);
+            const successRates = cats.map(c => c.success_rate);
+
+            categoryBenchmarkChartInst = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: dict.catGmvShareLabel,
+                            data: gmvShares,
+                            backgroundColor: 'rgba(245, 158, 11, 0.75)',
+                            borderRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: dict.catSuccessRateLabel,
+                            data: successRates,
+                            backgroundColor: '#10b981',
+                            borderColor: '#10b981',
+                            type: 'line',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            position: currentLang === 'fa' ? 'right' : 'left',
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        },
+                        y1: { 
+                            position: currentLang === 'fa' ? 'left' : 'right',
+                            min: 0,
+                            max: 100,
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        },
+                        x: {
+                            ticks: { 
+                                font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter', size: 10 },
+                                maxRotation: 45,
+                                minRotation: 20
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } } }
+                    }
+                }
+            });
+        }
+
+        function renderLoyaltyChart(data) {
+            const ctx = document.getElementById('loyaltyChart').getContext('2d');
+            if (loyaltyChartInst) loyaltyChartInst.destroy();
+            const dict = I18N[currentLang];
+
+            const COHORT_MAP = {
+                "خریداران تک‌تراکنش (1 Purchase)": { fa: "خریداران تک‌تراکنش (1 Purchase)", en: "Single Purchase (1 Tx)" },
+                "خریداران تکراری (2-5 Purchases)": { fa: "خریداران تکراری (2-5 Purchases)", en: "Repeat Buyers (2-5 Txs)" },
+                "خریداران وفادار (6-20 Purchases)": { fa: "خریداران وفادار (6-20 Purchases)", en: "Loyal Customers (6-20 Txs)" },
+                "خریداران VIP / عمده (+20 Purchases)": { fa: "خریداران VIP / عمده (+20 Purchases)", en: "VIP / High Volume (+20 Txs)" }
+            };
+
+            const rateStr = currentLang === 'fa' ? `${data.repeat_customer_rate_pct}٪` : `${data.repeat_customer_rate_pct}%`;
+            document.getElementById('repeatRateBadge').innerText = `${dict.repeatRatePrefix}${rateStr} (${formatNumber(data.total_unique_cards)}${dict.repeatRateCardsSuffix})`;
+
+            const labels = data.cohorts.map(c => {
+                if (currentLang === 'en') {
+                    if (c.cohort_en) return c.cohort_en;
+                    if (COHORT_MAP[c.cohort]) return COHORT_MAP[c.cohort].en;
+                    return c.cohort;
+                }
+                return c.cohort;
+            });
+
+            loyaltyChartInst = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data.cohorts.map(c => c.unique_cards),
+                        backgroundColor: ['#64748b', '#3b82f6', '#10b981', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#111827'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom', 
+                            labels: { 
+                                boxWidth: 12, 
+                                font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter', size: 11 } 
+                            } 
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPSPChart(summary) {
+            const ctx = document.getElementById('pspChart').getContext('2d');
+            if (pspChartInst) pspChartInst.destroy();
+            const dict = I18N[currentLang];
+
+            pspChartInst = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: summary.map(p => p.psp_code),
+                    datasets: [{
+                        label: dict.pspSuccessLabel,
+                        data: summary.map(p => p.success_rate),
+                        backgroundColor: '#10b981',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { 
+                        y: { 
+                            min: 0, 
+                            max: 100,
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        },
+                        x: {
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } } }
+                    }
+                }
+            });
+        }
+
+        function renderRetryChart(retries) {
+            const ctx = document.getElementById('retryChart').getContext('2d');
+            if (retryChartInst) retryChartInst.destroy();
+            const dict = I18N[currentLang];
+
+            const labels = retries.map(r => {
+                const num = (r.tries || '').toString().replace(/[^0-9]/g, '') || '1';
+                return currentLang === 'fa' ? `تلاش ${num}` : `Attempt #${num}`;
+            });
+
+            retryChartInst = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: dict.retrySessionsLabel,
+                            data: retries.map(r => r.session_count),
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: dict.retrySuccessLabel,
+                            data: retries.map(r => r.success_rate),
+                            backgroundColor: '#10b981',
+                            type: 'line',
+                            borderColor: '#10b981',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            position: currentLang === 'fa' ? 'right' : 'left',
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        },
+                        y1: { 
+                            position: currentLang === 'fa' ? 'left' : 'right', 
+                            min: 0, 
+                            max: 100, 
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        },
+                        x: {
+                            ticks: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } } }
+                    }
+                }
+            });
+        }
+
+        function renderMerchantsTable(merchants) {
+            const tbody = document.getElementById('merchantsTableBody');
+            tbody.innerHTML = '';
+            const dict = I18N[currentLang];
+
+            if (merchants.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">${dict.noRecordsFound}</td></tr>`;
+                return;
+            }
+            merchants.forEach((m, idx) => {
+                const tr = document.createElement('tr');
+                const catT = getTranslatedCategory(m.category_title);
+                const rateStr = currentLang === 'fa' ? `${m.success_rate}٪` : `${m.success_rate}%`;
+                const ticketStr = currentLang === 'fa' ? `${m.avg_ticket_size_toman.toLocaleString('fa-IR')} تومان` : `${m.avg_ticket_size_toman.toLocaleString('en-US')} Toman`;
+                const rankNum = idx + 1;
+                let rankBadge = rankNum === 1 ? '🥇 1' : (rankNum === 2 ? '🥈 2' : (rankNum === 3 ? '🥉 3' : `#${rankNum}`));
+
+                tr.innerHTML = `
+                    <td><strong>${rankBadge}</strong></td>
+                    <td><strong>${m.merchant_key}</strong></td>
+                    <td><span style="background: rgba(255,255,255,0.06); padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.78rem;">${catT}</span></td>
+                    <td>${formatNumber(m.total_sessions)}</td>
+                    <td><span style="color: var(--accent-emerald);">${formatNumber(m.verified_sessions)}</span></td>
+                    <td><strong>${rateStr}</strong></td>
+                    <td>${ticketStr}</td>
+                    <td><strong style="color: var(--accent-gold);">${formatCurrency(m.total_gmv_toman)}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function openTraceModal(metricId, customTitle, customSql) {
+            const modal = document.getElementById('traceModal');
+            modal.classList.add('active');
+            
+            const merchant = document.getElementById('merchantFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const params = new URLSearchParams();
+            params.append('metric_id', metricId);
+            if (merchant) params.append('merchant_key', merchant);
+            if (category) params.append('category_id', category);
+            
+            try {
+                const res = await fetch(`/api/traceability/audit?${params.toString()}`);
+                const data = await res.json();
+                
+                const title = customTitle || (currentLang === 'en' ? (data.title_en || data.title) : (data.title_fa || data.title));
+                const desc = currentLang === 'en' ? (data.description_en || data.description) : (data.description_fa || data.description);
+                
+                document.getElementById('txtTraceModalTitle').innerText = title;
+                document.getElementById('modalDesc').innerText = desc;
+                document.getElementById('modalFormula').innerText = data.mathematical_formula || data.formula;
+                document.getElementById('modalSql').innerText = customSql || data.sql_query;
+                document.getElementById('modalSample').innerText = JSON.stringify(data.underlying_rows_sample, null, 2);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function closeTraceModal() {
+            document.getElementById('traceModal').classList.remove('active');
+        }
+
+        // Export Functions
+        function exportReport() {
+            document.getElementById('exportModal').classList.add('active');
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.remove('active');
+        }
+
+        function getFilterQueryParams() {
+            const merchant = document.getElementById('merchantFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const params = new URLSearchParams();
+            if (merchant) params.append('merchant_key', merchant);
+            if (category) params.append('category_id', category);
+            if (currentLang) params.append('lang', currentLang);
+            return params.toString() ? `?${params.toString()}` : '';
+        }
+
+        function downloadExcelReport() {
+            const qs = getFilterQueryParams();
+            const link = document.createElement('a');
+            link.href = `/api/export/excel${qs}`;
+            link.target = '_blank';
+            link.download = '';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            closeExportModal();
+        }
+
+        function printReport() {
+            const qs = getFilterQueryParams();
+            window.open(`/report/print${qs}`, '_blank');
+            closeExportModal();
+        }
+
+        function downloadJsonReport() {
+            const qs = getFilterQueryParams();
+            window.open(`/api/overview${qs}`, '_blank');
+            closeExportModal();
+        }
+
+        // AI Chatbot Functions
+        function toggleAIChat() {
+            const win = document.getElementById('aiChatWindow');
+            win.classList.toggle('active');
+            if (win.classList.contains('active')) {
+                document.getElementById('aiChatInput').focus();
+            }
+        }
+
+        function handleAiEnter(e) {
+            if (e.key === 'Enter') {
+                sendAiMessage();
+            }
+        }
+
+        // Executive AI Dossier Modal Logic
+        async function openExecutiveDossier() {
+            const modal = document.getElementById('dossierModal');
+            modal.classList.add('active');
+            
+            const merchant = document.getElementById('merchantFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const params = new URLSearchParams();
+            if (merchant) params.append('merchant_key', merchant);
+            if (category) params.append('category_id', category);
+            if (currentLang) params.append('lang', currentLang);
+
+            const contentArea = document.getElementById('dossierContentArea');
+            const kpiBar = document.getElementById('dossierKpiSummary');
+            contentArea.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 2rem;"><em>⏳ ${currentLang === 'fa' ? 'در حال کالبدشکافی داده‌ها و نگارش پرونده استراتژیک توسط هوش مصنوعی...' : 'Synthesizing Executive AI Strategic Dossier...'}</em></div>`;
+            kpiBar.innerHTML = '';
+
+            try {
+                const res = await fetch(`/api/executive-dossier?${params.toString()}`);
+                const data = await res.json();
+                
+                const kpis = data.kpis;
+                const gmvText = formatCurrency(kpis.gmv_toman);
+                const lossText = formatCurrency(kpis.unverified_loss_toman);
+                const recText = formatCurrency(kpis.total_recovery_potential_toman);
+                const srText = currentLang === 'fa' ? `${kpis.success_rate}٪` : `${kpis.success_rate}%`;
+
+                kpiBar.innerHTML = `
+                    <div class="kpi-box" style="padding: 0.6rem;"><div class="kpi-title">${currentLang === 'fa' ? 'فروش تایید شده' : 'Verified GMV'}</div><div class="kpi-value" style="font-size: 1.1rem; color: var(--accent-gold);">${gmvText}</div></div>
+                    <div class="kpi-box" style="padding: 0.6rem;"><div class="kpi-title">${currentLang === 'fa' ? 'نرخ تبدیل شبکه' : 'Conversion Rate'}</div><div class="kpi-value" style="font-size: 1.1rem; color: var(--accent-emerald);">${srText}</div></div>
+                    <div class="kpi-box" style="padding: 0.6rem;"><div class="kpi-title">${currentLang === 'fa' ? 'نشتی تاییدنشده' : 'Unverified Loss'}</div><div class="kpi-value" style="font-size: 1.1rem; color: var(--accent-rose);">${lossText}</div></div>
+                    <div class="kpi-box" style="padding: 0.6rem;"><div class="kpi-title">${currentLang === 'fa' ? 'پتانسیل احیا' : 'Recovery Potential'}</div><div class="kpi-value" style="font-size: 1.1rem; color: var(--accent-blue);">${recText}</div></div>
+                `;
+
+                // Convert markdown headers and tables to nice HTML
+                contentArea.innerHTML = parseDossierMarkdown(data.dossier_markdown);
+            } catch (e) {
+                contentArea.innerHTML = `<div style="color: var(--accent-rose);">${currentLang === 'fa' ? 'خطا در دریافت پرونده استراتژیک' : 'Failed to fetch executive dossier'}</div>`;
+            }
+        }
+
+        function parseDossierMarkdown(md) {
+            if (!md) return '';
+            let lines = md.split('\n');
+            let html = '';
+            let inTable = false;
+            let tableRows = [];
+
+            for (let line of lines) {
+                let trimmed = line.trim();
+                if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+                    if (trimmed.includes('---')) {
+                        continue;
+                    }
+                    let cells = trimmed.split('|').slice(1, -1).map(c => c.trim());
+                    if (!inTable) {
+                        inTable = true;
+                        tableRows = [];
+                        tableRows.push({ isHeader: true, cells: cells });
+                    } else {
+                        tableRows.push({ isHeader: false, cells: cells });
+                    }
+                } else {
+                    if (inTable) {
+                        html += '<table style="width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.82rem; border-radius: 8px; overflow: hidden;"><thead><tr>';
+                        for (let h of tableRows[0].cells) {
+                            html += `<th style="border: 1px solid var(--border-color); padding: 0.6rem 0.8rem; background: var(--bg-secondary); color: var(--accent-gold); text-align: ${currentLang==='fa'?'right':'left'}; font-weight: 700;">${h}</th>`;
+                        }
+                        html += '</tr></thead><tbody>';
+                        for (let i = 1; i < tableRows.length; i++) {
+                            html += '<tr>';
+                            for (let c of tableRows[i].cells) {
+                                html += `<td style="border: 1px solid var(--border-color); padding: 0.55rem 0.8rem; text-align: ${currentLang==='fa'?'right':'left'};">${c}</td>`;
+                            }
+                            html += '</tr>';
+                        }
+                        html += '</tbody></table>';
+                        inTable = false;
+                        tableRows = [];
+                    }
+
+                    if (trimmed.startsWith('# ')) {
+                        html += `<h2 style="color: var(--accent-gold); font-size: 1.25rem; margin-bottom: 0.75rem;">${trimmed.substring(2)}</h2>`;
+                    } else if (trimmed.startsWith('### ')) {
+                        html += `<h3 style="color: #fff; font-size: 1.05rem; margin: 1.25rem 0 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3rem;">${trimmed.substring(4)}</h3>`;
+                    } else if (trimmed.startsWith('* ') || trimmed.startsWith('- ')) {
+                        html += `<li style="margin-right: 1.2rem; margin-bottom: 0.35rem; color: var(--text-secondary);">${trimmed.substring(2)}</li>`;
+                    } else if (trimmed === '---') {
+                        html += '<hr style="border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 1rem 0;">';
+                    } else if (trimmed.length > 0) {
+                        html += `<p style="margin-bottom: 0.5rem;">${trimmed}</p>`;
+                    }
+                }
+            }
+
+            if (inTable) {
+                html += '<table style="width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.82rem; border-radius: 8px; overflow: hidden;"><thead><tr>';
+                for (let h of tableRows[0].cells) {
+                    html += `<th style="border: 1px solid var(--border-color); padding: 0.6rem 0.8rem; background: var(--bg-secondary); color: var(--accent-gold); text-align: ${currentLang==='fa'?'right':'left'}; font-weight: 700;">${h}</th>`;
+                }
+                html += '</tr></thead><tbody>';
+                for (let i = 1; i < tableRows.length; i++) {
+                    html += '<tr>';
+                    for (let c of tableRows[i].cells) {
+                        html += `<td style="border: 1px solid var(--border-color); padding: 0.55rem 0.8rem; text-align: ${currentLang==='fa'?'right':'left'};">${c}</td>`;
+                    }
+                    html += '</tr>';
+                }
+                html += '</tbody></table>';
+            }
+
+            html = html.replace(/\*\*(.*?)\*\*/gim, '<strong style="color: var(--accent-gold);">$1</strong>');
+            return html;
+        }
+
+        function closeExecutiveDossier() {
+            document.getElementById('dossierModal').classList.remove('active');
+        }
+
+        function printExecutiveDossier() {
+            const merchant = document.getElementById('merchantFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const params = new URLSearchParams();
+            if (merchant) params.append('merchant_key', merchant);
+            if (category) params.append('category_id', category);
+            if (currentLang) params.append('lang', currentLang);
+            window.open(`/report/dossier?${params.toString()}`, '_blank');
+        }
+
+        // Side-by-Side Deep Comparator Logic
+        let currentCompareMode = 'category';
+
+        function setCompareMode(mode) {
+            currentCompareMode = mode;
+            document.getElementById('cmpModeCat').classList.toggle('active', mode === 'category');
+            document.getElementById('cmpModeMerch').classList.toggle('active', mode === 'merchant');
+            document.getElementById('cmpModePsp').classList.toggle('active', mode === 'psp');
+            populateCompareDropdowns();
+        }
+
+        function populateCompareDropdowns() {
+            const selA = document.getElementById('selectEntityA');
+            const selB = document.getElementById('selectEntityB');
+            if (!selA || !selB) return;
+
+            selA.innerHTML = '';
+            selB.innerHTML = '';
+
+            if (currentCompareMode === 'category') {
+                if (!allFiltersData.categories) return;
+                allFiltersData.categories.forEach((c, idx) => {
+                    const title = getTranslatedCategory(c.category_title);
+                    selA.innerHTML += `<option value="${c.category_id}" ${idx === 0 ? 'selected' : ''}>${title}</option>`;
+                    selB.innerHTML += `<option value="${c.category_id}" ${idx === 1 ? 'selected' : ''}>${title}</option>`;
+                });
+            } else if (currentCompareMode === 'merchant') {
+                if (!allFiltersData.merchants) return;
+                allFiltersData.merchants.slice(0, 30).forEach((m, idx) => {
+                    const catT = getTranslatedCategory(m.category_title);
+                    selA.innerHTML += `<option value="${m.merchant_key}" ${idx === 0 ? 'selected' : ''}>${m.merchant_key} - ${catT}</option>`;
+                    selB.innerHTML += `<option value="${m.merchant_key}" ${idx === 1 ? 'selected' : ''}>${m.merchant_key} - ${catT}</option>`;
+                });
+            } else if (currentCompareMode === 'psp') {
+                const psps = ["PSP-01", "PSP-02", "PSP-03", "PSP-04", "PSP-05", "PSP-06", "PSP-07", "PSP-08"];
+                psps.forEach((p, idx) => {
+                    selA.innerHTML += `<option value="${p}" ${p === 'PSP-06' ? 'selected' : ''}>درگاه ${p}</option>`;
+                    selB.innerHTML += `<option value="${p}" ${p === 'PSP-08' ? 'selected' : ''}>درگاه ${p}</option>`;
+                });
+            }
+            runComparison();
+        }
+
+        async function runComparison() {
+            const entA = document.getElementById('selectEntityA').value;
+            const entB = document.getElementById('selectEntityB').value;
+            if (!entA || !entB) return;
+
+            const verdictBox = document.getElementById('aiVerdictContent');
+            verdictBox.innerHTML = `<em>⏳ ${currentLang === 'fa' ? 'در حال اجرای کوئری‌های مقایسه‌ای و پردازش داوری هوش مصنوعی...' : 'Running dual DuckDB queries and generating AI verdict...'}</em>`;
+
+            try {
+                const res = await fetch(`/api/compare?mode=${currentCompareMode}&entity_a=${encodeURIComponent(entA)}&entity_b=${encodeURIComponent(entB)}&lang=${currentLang}`);
+                const data = await res.json();
+                if (data.error) return;
+
+                const a = data.entity_a;
+                const b = data.entity_b;
+
+                // Render A
+                document.getElementById('cmpTitleA').innerText = a.title;
+                document.getElementById('valCmpGmvA').innerText = formatCurrency(a.gmv_toman);
+                document.getElementById('valCmpSrA').innerText = currentLang === 'fa' ? `${a.success_rate}٪` : `${a.success_rate}%`;
+                document.getElementById('valCmpLossA').innerText = formatCurrency(a.unv_loss_toman);
+                document.getElementById('valCmpTicketA').innerText = currentLang === 'fa' ? `${a.avg_ticket_toman.toLocaleString('fa-IR')} تومان` : `${a.avg_ticket_toman.toLocaleString('en-US')} T`;
+                document.getElementById('valCmpLatA').innerText = `${a.avg_latency_ms} ms`;
+                document.getElementById('valCmpPspA').innerText = a.top_psp;
+
+                // Render B
+                document.getElementById('cmpTitleB').innerText = b.title;
+                document.getElementById('valCmpGmvB').innerText = formatCurrency(b.gmv_toman);
+                document.getElementById('valCmpSrB').innerText = currentLang === 'fa' ? `${b.success_rate}٪` : `${b.success_rate}%`;
+                document.getElementById('valCmpLossB').innerText = formatCurrency(b.unv_loss_toman);
+                document.getElementById('valCmpTicketB').innerText = currentLang === 'fa' ? `${b.avg_ticket_toman.toLocaleString('fa-IR')} تومان` : `${b.avg_ticket_toman.toLocaleString('en-US')} T`;
+                document.getElementById('valCmpLatB').innerText = `${b.avg_latency_ms} ms`;
+                document.getElementById('valCmpPspB').innerText = b.top_psp;
+
+                // Highlight Winner
+                if (a.success_rate > b.success_rate) {
+                    document.getElementById('valCmpSrA').style.color = '#10b981';
+                    document.getElementById('valCmpSrB').style.color = '#f43f5e';
+                } else {
+                    document.getElementById('valCmpSrB').style.color = '#10b981';
+                    document.getElementById('valCmpSrA').style.color = '#f43f5e';
+                }
+
+                // AI Verdict
+                let vHtml = data.verdict
+                    .replace(/^### (.*$)/gim, '<strong style="color: var(--accent-gold); font-size: 1rem; display: block; margin-bottom: 0.5rem;">$1</strong>')
+                    .replace(/\*\*(.*?)\*\*/gim, '<strong style="color: var(--accent-gold);">$1</strong>')
+                    .replace(/^- (.*$)/gim, '<li style="margin-right: 1.2rem; margin-bottom: 0.3rem;">$1</li>')
+                    .replace(/\n/gim, '<br>');
+                verdictBox.innerHTML = vHtml;
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // Merchant Financial Health 4-Quadrant Matrix
+        async function loadHealthMatrix() {
+            const catId = document.getElementById('categoryFilter').value;
+            const params = catId ? `?category_id=${catId}` : '';
+            try {
+                const res = await fetch(`/api/merchants/health-matrix${params}`);
+                const data = await res.json();
+
+                // Stars
+                document.getElementById('cntStars').innerText = currentLang === 'fa' ? `${data.stars.count.toLocaleString('fa-IR')} پذیرنده` : `${data.stars.count} Merchants`;
+                document.getElementById('gmvStars').innerText = formatCurrency(data.stars.total_gmv_toman);
+                document.getElementById('listStars').innerHTML = data.stars.merchants.map(m => `
+                    <span style="background: rgba(245, 158, 11, 0.12); color: #fff; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.72rem; border: 1px solid rgba(245, 158, 11, 0.25);">
+                        <strong>${m.merchant_key}</strong> <span style="color: var(--accent-emerald); font-weight: 600;">${m.success_rate}%</span>
+                    </span>
+                `).join('');
+
+                // Leakage Prone
+                document.getElementById('cntLeak').innerText = currentLang === 'fa' ? `${data.leakage_prone.count.toLocaleString('fa-IR')} پذیرنده` : `${data.leakage_prone.count} Merchants`;
+                document.getElementById('lossLeak').innerText = formatCurrency(data.leakage_prone.total_unv_loss_toman) + (currentLang === 'fa' ? ' نشتی' : ' Loss');
+                document.getElementById('listLeak').innerHTML = data.leakage_prone.merchants.map(m => `
+                    <span style="background: rgba(244, 63, 94, 0.12); color: #fff; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.72rem; border: 1px solid rgba(244, 63, 94, 0.25);">
+                        <strong>${m.merchant_key}</strong> <span style="color: var(--accent-rose); font-weight: 600;">${formatCurrency(m.unv_loss_toman)}</span>
+                    </span>
+                `).join('');
+
+                // Latency Choked
+                document.getElementById('cntLat').innerText = currentLang === 'fa' ? `${data.latency_choked.count.toLocaleString('fa-IR')} پذیرنده` : `${data.latency_choked.count} Merchants`;
+                document.getElementById('gmvLat').innerText = formatCurrency(data.latency_choked.total_gmv_toman);
+                document.getElementById('listLat').innerHTML = data.latency_choked.merchants.map(m => `
+                    <span style="background: rgba(59, 130, 246, 0.12); color: #fff; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.72rem; border: 1px solid rgba(59, 130, 246, 0.25);">
+                        <strong>${m.merchant_key}</strong> <span style="color: var(--accent-blue); font-weight: 600;">${m.success_rate}%</span>
+                    </span>
+                `).join('');
+
+                // Dormant
+                document.getElementById('cntDorm').innerText = currentLang === 'fa' ? `${data.dormant.count.toLocaleString('fa-IR')} پذیرنده` : `${data.dormant.count} Merchants`;
+                document.getElementById('gmvDorm').innerText = formatCurrency(data.dormant.total_gmv_toman);
+                document.getElementById('listDorm').innerHTML = data.dormant.merchants.map(m => `
+                    <span style="background: rgba(255, 255, 255, 0.06); color: var(--text-secondary); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.72rem; border: 1px solid rgba(255, 255, 255, 0.1);">
+                        <strong>${m.merchant_key}</strong>
+                    </span>
+                `).join('');
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            applyLanguage();
+            await initFilterDropdowns();
+            await loadDashboardData();
+        });
+    </script>
+</body>
+</html>

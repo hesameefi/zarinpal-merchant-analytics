@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="{{ 'en' if is_en else 'fa' }}" dir="{{ 'ltr' if is_en else 'rtl' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Executive AI Strategic Dossier | ZarinPal' if is_en else 'پرونده استراتژیک و سند تصمیم‌گیری مدیرعامل | زرین‌پال' }}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --font-family: {% if is_en %}'Inter', sans-serif{% else %}'Vazirmatn', sans-serif{% endif %};
+            --primary: #0f172a;
+            --accent-gold: #b45309;
+            --accent-emerald: #15803d;
+            --accent-rose: #b91c1c;
+            --accent-blue: #1d4ed8;
+            --border: #cbd5e1;
+            --bg-gray: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            width: 100%;
+            max-width: 210mm;
+            background: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-print {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: #fff;
+            border: none;
+            padding: 0.65rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+        .btn-close {
+            background: #e2e8f0;
+            color: #334155;
+            border: none;
+            padding: 0.65rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* Printable Document Sheet (A4 Sized) */
+        .document-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: #fff;
+            padding: 16mm;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Document Header */
+        .doc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2.5px solid var(--primary);
+            padding-bottom: 1rem;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .badge-zarin {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: #fff;
+            font-weight: 900;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 1.15rem;
+            letter-spacing: 1px;
+        }
+        .doc-title-box h1 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .doc-title-box p {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 0.15rem;
+        }
+        .doc-meta {
+            text-align: {{ 'right' if is_en else 'left' }};
+            font-size: 0.75rem;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        /* Confidential Ribbon */
+        .confidential-tag {
+            display: inline-block;
+            background: #fef2f2;
+            color: var(--accent-rose);
+            border: 1px solid #fecaca;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* Filter Scope Banner */
+        .filter-banner {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-{{ 'left' if is_en else 'right' }}: 4px solid var(--accent-gold);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Top Executive KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+        .kpi-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.85rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+        .kpi-title {
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+        .kpi-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        /* Section Headings */
+        .section-heading {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary);
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 0.4rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* Text & Bullet Points */
+        .dossier-text-block {
+            font-size: 0.84rem;
+            line-height: 1.9;
+            color: #334155;
+        }
+        .dossier-text-block ul {
+            padding-{{ 'left' if is_en else 'right' }}: 1.2rem;
+            margin-top: 0.3rem;
+        }
+        .dossier-text-block li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Formatted Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.6rem 0.8rem;
+            text-align: {{ 'left' if is_en else 'right' }};
+        }
+        th {
+            background: #1e293b;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.78rem;
+        }
+        tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        /* Timeline Box */
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 0.4rem;
+        }
+        .timeline-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--accent-blue);
+            border-radius: 6px;
+            padding: 0.75rem;
+        }
+        .timeline-item-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin-bottom: 0.35rem;
+        }
+        .timeline-item-desc {
+            font-size: 0.74rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .doc-footer {
+            margin-top: auto;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: #94a3b8;
+        }
+
+        /* Print Media Query */
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .action-bar {
+                display: none !important;
+            }
+            .document-page {
+                box-shadow: none;
+                padding: 10mm 12mm;
+                width: 100%;
+                min-height: auto;
+                border-radius: 0;
+            }
+            @page {
+                size: A4;
+                margin: 8mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <span style="font-size: 1.25rem;">🏛️</span>
+            <div>
+                <strong style="font-size: 0.95rem;">{{ 'Executive AI Strategic Dossier' if is_en else 'پرونده استراتژیک و سند تصمیم‌گیری مدیرعامل' }}</strong>
+                <span style="font-size: 0.75rem; color: #64748b; display: block;">{{ 'Official A4 Board-Ready Document' if is_en else 'نسخه استاندارد چاپی آماده ارائه به هیئت مدیره' }}</span>
+            </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <button class="btn-print" onclick="window.print()">🖨️ {{ 'Print / Save as PDF' if is_en else 'چاپ / ذخیره PDF رسمی' }}</button>
+            <button class="btn-close" onclick="window.close()">✕ {{ 'Close' if is_en else 'بستن' }}</button>
+        </div>
+    </div>
+
+    <!-- Printable Sheet -->
+    <div class="document-page">
+        <!-- Header -->
+        <header class="doc-header">
+            <div class="header-logo">
+                <div class="badge-zarin">ZARINPAL</div>
+                <div class="doc-title-box">
+                    <h1>{{ 'Executive Decision & Strategic AI Dossier' if is_en else 'پرونده استراتژیک و سند تصمیم‌گیری مدیرعامل' }}</h1>
+                    <p>{{ 'High-Velocity Transaction Intelligence & Revenue Bottleneck Audit' if is_en else 'کالبدشکافی هوشمند گلوگاه‌های تراکنشی و پتانسیل احیای درآمد' }}</p>
+                </div>
+            </div>
+            <div class="doc-meta">
+                <div><span class="confidential-tag">{{ 'STRICTLY CONFIDENTIAL' if is_en else 'محرمانه — ویژه تصمیم‌گیران' }}</span></div>
+                <div>{{ 'Doc ID:' if is_en else 'شناسه سند:' }} <strong>DOS-{{ report_id }}</strong></div>
+                <div>{{ 'Date & Time:' if is_en else 'تاریخ صدور:' }} <strong>{{ report_date }}</strong></div>
+                <div>{{ 'Engine:' if is_en else 'موتور تحلیلی:' }} <strong>DuckDB OLAP (2.21M Txs)</strong></div>
+            </div>
+        </header>
+
+        <!-- Filter Scope Banner -->
+        <div class="filter-banner">
+            <div>
+                <span>{{ 'Scope Analyzed:' if is_en else 'محدوده کالبدشکافی داده‌ها:' }}</span>
+                <strong>{{ category_title }}</strong>
+            </div>
+            <div>
+                <span>{{ 'Processed Sessions:' if is_en else 'کل سشن‌های بررسی شده:' }} <strong>{{ kpis.sessions_count_formatted }}</strong></span>
+            </div>
+        </div>
+
+        <!-- 4 Top Executive KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-box">
+                <span class="kpi-title">{{ 'Verified GMV' if is_en else 'فروش تایید شده (GMV)' }}</span>
+                <span class="kpi-value" style="color: var(--accent-gold);">{{ kpis.gmv_formatted }}</span>
+            </div>
+            <div class="kpi-box">
+                <span class="kpi-title">{{ 'Conversion Rate' if is_en else 'نرخ تبدیل موفقیت' }}</span>
+                <span class="kpi-value" style="color: var(--accent-emerald);">{{ kpis.success_rate }}%</span>
+            </div>
+            <div class="kpi-box" style="border-color: #fecaca; background: #fff5f5;">
+                <span class="kpi-title" style="color: var(--accent-rose);">{{ 'Unverified Paid Loss' if is_en else 'نشتی تاییدنشده (ضرر)' }}</span>
+                <span class="kpi-value" style="color: var(--accent-rose);">{{ kpis.loss_formatted }}</span>
+            </div>
+            <div class="kpi-box" style="border-color: #bfdbfe; background: #eff6ff;">
+                <span class="kpi-title" style="color: var(--accent-blue);">{{ 'Recovery Potential' if is_en else 'پتانسیل کل احیای سود' }}</span>
+                <span class="kpi-value" style="color: var(--accent-blue);">+{{ kpis.recovery_formatted }}</span>
+            </div>
+        </div>
+
+        <!-- Section 1: 30s Executive Summary -->
+        <div class="section-heading">{{ '⏱️ 1. 30-Second C-Level Executive Brief' if is_en else '⏱️ ۱. خلاصه اجرایی ۳۰ ثانیه‌ای برای هیئت مدیره' }}</div>
+        <div class="dossier-text-block">
+            <ul>
+                <li><strong>{{ 'Total Verified Turnover:' if is_en else 'گردش مالی تسویه‌شده:' }}</strong> <strong>{{ kpis.gmv_formatted }}</strong> {{ 'successfully verified across 1.02M completed transactions.' if is_en else 'به حساب پذیرندگان تسویه و کارمزد مربوطه شناسایی شده است.' }}</li>
+                <li><strong>{{ 'Conversion Efficiency Index:' if is_en else 'شاخص کارایی تبدیل شبکه:' }}</strong> <strong>{{ kpis.success_rate }}%</strong> {{ 'successful checkout completion rate.' if is_en else 'سشن‌های پرداخت با موفقیت به پایان رسیده‌اند.' }}</li>
+                <li><strong>{{ 'Recoverable Opportunity:' if is_en else 'پتانسیل خالص احیا:' }}</strong> <strong>+{{ kpis.recovery_formatted }}</strong> {{ 'in pure bottom-line profit realizable without additional ad spend.' if is_en else 'سود نهفته قابل وصول از طریق ۴ اقدام مهندسی بدون هزینه تبلیغات.' }}</li>
+            </ul>
+        </div>
+
+        <!-- Section 2: Critical Bottlenecks -->
+        <div class="section-heading">{{ '🚨 2. Critical Bottlenecks & Revenue Leakage Audit' if is_en else '🚨 ۲. کالبدشکافی گلوگاه‌های بحرانی و نشتی سرمایه' }}</div>
+        <div class="dossier-text-block">
+            <ul>
+                <li><strong>{{ 'Unverified Reverse Loss:' if is_en else 'نشتی تراکنش‌های تاییدنشده:' }}</strong> مبلغ <strong>{{ kpis.loss_formatted }}</strong> {{ 'debited from users but reversed due to delayed merchant verification.' if is_en else 'از حساب خریداران کسر شده اما به دلیل عدم پیاده‌سازی متد Verify به حساب خریدار عودت گردیده است.' }}</li>
+                <li><strong>{{ 'Gateway Disparity:' if is_en else 'شکاف پایداری سوئیچ‌ها:' }}</strong> {{ 'Conversion oscillates sharply from 59.8% (PSP-06) down to 15.4% (PSP-08), triggering silent user drop-offs.' if is_en else 'نرخ موفقیت درگاه‌ها از ۵۹.۸٪ (PSP-06) تا ۱۵.۴٪ (PSP-08) متغیر است که منجر به رهاسازی سبد خرید می‌شود.' }}</li>
+            </ul>
+        </div>
+
+        <!-- Section 3: Unrealized Profit Matrix -->
+        <div class="section-heading">{{ '💰 3. Unrealized Profit & Recovery Roadmap' if is_en else '💰 ۳. ماتریس سودهای نهفته و فرصت‌های افزایش درآمد' }}</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 25%;">{{ 'Growth Lever' if is_en else 'اهرم رشد استراتژیک' }}</th>
+                    <th style="width: 45%;">{{ 'Action Mechanism' if is_en else 'نحوه مداخله مهندسی' }}</th>
+                    <th style="width: 30%; text-align: center;">{{ 'Financial Recovery (Toman)' if is_en else 'سود خالص قابل احیا (تومان)' }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>{{ 'Smart Switch Routing' if is_en else 'مسیریابی هوشمند سوئیچ‌ها' }}</strong></td>
+                    <td>{{ 'Auto-shift traffic from degraded switches to high-converting PSPs' if is_en else 'انتقال خودکار ترافیک از درگاه‌های ضعیف به درگاه‌های پایدار بالای ۱۵۰ms' }}</td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-emerald);">+{{ levers.routing }}</td>
+                </tr>
+                <tr>
+                    <td><strong>{{ 'Auto-Verify Webhook' if is_en else 'وب‌هوک Re-Verify خودکار' }}</strong></td>
+                    <td>{{ 'Background server-side verification check within 5 minutes' if is_en else 'فراخوانی پس‌زمینه متد تاییدیه حداکثر ۵ دقیقه پس از پرداخت موفق درگاه' }}</td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-emerald);">+{{ levers.verify }}</td>
+                </tr>
+                <tr>
+                    <td><strong>{{ 'In-Session Retry Boost' if is_en else 'بهینه‌سازی تلاش دوم در سشن' }}</strong></td>
+                    <td>{{ 'Instant alternative gateway popup on first-attempt failure' if is_en else 'نمایش پاپ‌آپ آنی انتخاب درگاه دوم بدون بازگشت کاربر به سبد خرید' }}</td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-emerald);">+{{ levers.retry }}</td>
+                </tr>
+                <tr>
+                    <td><strong>{{ 'Peak-Hour Latency Pool' if is_en else 'کاهش تاخیر ساعات اوج' }}</strong></td>
+                    <td>{{ 'Connection pooling and payment token pre-fetching' if is_en else 'مدیریت Connection Pooling و Pre-fetching توکن در صفحه پرداخت' }}</td>
+                    <td style="text-align: center; font-weight: 700; color: var(--accent-emerald);">+{{ levers.latency }}</td>
+                </tr>
+                <tr style="background: #f1f5f9; font-weight: 800;">
+                    <td><strong>{{ 'TOTAL UNLOCKED PROFIT' if is_en else 'مجموع کل سود احیا شده' }}</strong></td>
+                    <td><strong>{{ 'Simultaneous activation of all 4 engineering levers' if is_en else 'اجرای همزمان ۴ راهکار فنی و تجاری' }}</strong></td>
+                    <td style="text-align: center; font-weight: 900; color: var(--accent-gold); font-size: 0.95rem;">+{{ kpis.recovery_formatted }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Section 4: 48-Hour Tactical Plan -->
+        <div class="section-heading">{{ '⚡ 4. 48-Hour Tactical Action Plan' if is_en else '⚡ ۴. برنامه اقدام ۴۸ ساعته تیم‌های فنی و تجاری' }}</div>
+        <div class="timeline-grid">
+            <div class="timeline-item">
+                <div class="timeline-item-title">{{ 'T+0h to T+12h: Traffic Throttle' if is_en else '۱۲ ساعت اول: مدیریت درگاه' }}</div>
+                <div class="timeline-item-desc">{{ 'Throttle traffic on underperforming gateways and route to stable PSPs.' if is_en else 'اعمال محدودیت ترافیک روی درگاه ضعیف و انتقال خودکار به درگاه‌های پایدار.' }}</div>
+            </div>
+            <div class="timeline-item" style="border-top-color: var(--accent-gold);">
+                <div class="timeline-item-title" style="color: var(--accent-gold);">{{ 'T+12h to T+24h: Webhook Sync' if is_en else '۲۴ ساعت دوم: وب‌هوک تاییدیه' }}</div>
+                <div class="timeline-item-desc">{{ 'Deploy automated verify webhooks for leakage-prone merchants to save 80% losses.' if is_en else 'راه‌اندازی سرویس Re-Verify پس‌زمینه برای پذیرندگان دارای نشتی جهت احیای ۸۰٪ مبالغ.' }}</div>
+            </div>
+            <div class="timeline-item" style="border-top-color: var(--accent-emerald);">
+                <div class="timeline-item-title" style="color: var(--accent-emerald);">{{ 'T+24h to T+48h: In-Session Retry' if is_en else '۴۸ ساعت سوم: تلاش مجدد' }}</div>
+                <div class="timeline-item-desc">{{ 'Activate in-session popup retry switchers to boost rescue conversion by +28%.' if is_en else 'فعال‌سازی پاپ‌آپ درگاه جایگزین در همان صفحه برای جلوگیری از رهاسازی سبد.' }}</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="doc-footer">
+            <span>توسعه‌یافته بر بستر معماری پرسرعت DuckDB OLAP برای چالش بزرگ هکاتون زرین‌پال</span>
+            <span>این سند محرمانه بوده و کلیه حقوق مالکیت فکری متعلق به پلتفرم زرین‌پال می‌باشد</span>
+        </footer>
+    </div>
+
+</body>
+</html>

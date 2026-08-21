@@ -1341,6 +1341,19 @@ def get_traceability_audit(
 # ---------------------------------------------------------------------------
 # Dynamic Side-by-Side Comparator & AI Verdict Engine
 # ---------------------------------------------------------------------------
+CAT_EN_MAP = {
+    "خدمات شبکه‌های کامپیوتری و اینترنت": "Computer & Network Services",
+    "مراکز آموزشی مجازی": "Virtual Educational Centers",
+    "کیف و کفش فروشی": "Bags & Footwear Store",
+    "فروشگاه لوازم آرایشی و بهداشتی": "Cosmetics & Beauty Store",
+    "ارائه دهنده خدمات اینترنت": "Internet Service Providers (ISP)",
+    "فروشگاه لوازم خانگی و صوتی تصویری": "Home Appliances & Electronics",
+    "پوشاک، مد و کیف و کفش": "Fashion, Apparel & Footwear",
+    "خدمات شبکه، هاستینگ و فناوری اطلاعات": "Network, Hosting & IT Services",
+    "مراکز آموزشی، دوره‌ها و کتاب": "Education, Courses & Books",
+    "ارائه دهندگان خدمات، مشاوره و بیمه": "Consulting, Insurance & Services"
+}
+
 @app.get("/api/compare")
 def compare_entities(
     mode: str = "category", # "category", "merchant", "psp"
@@ -1358,12 +1371,18 @@ def compare_entities(
             w = f"category_id = '{entity_id}'"
             title_q = f"SELECT ANY_VALUE(category_title) FROM mv_session_summary WHERE {w};"
             t_row = con.execute(title_q).fetchone()
-            title = t_row[0] if t_row and t_row[0] else entity_id
+            raw_title = t_row[0] if t_row and t_row[0] else entity_id
+            title = CAT_EN_MAP.get(raw_title, raw_title) if is_en else raw_title
         elif mode_type == "merchant":
             w = f"merchant_key = '{entity_id}'"
-            title_q = f"SELECT ANY_VALUE(merchant_key || ' (' || category_title || ')') FROM mv_session_summary WHERE {w};"
+            title_q = f"SELECT ANY_VALUE(merchant_key), ANY_VALUE(category_title) FROM mv_session_summary WHERE {w};"
             t_row = con.execute(title_q).fetchone()
-            title = t_row[0] if t_row and t_row[0] else entity_id
+            if t_row:
+                m_k, c_t = t_row[0], t_row[1] or ""
+                c_trans = CAT_EN_MAP.get(c_t, c_t) if is_en else c_t
+                title = f"Merchant {m_k} ({c_trans})" if is_en else f"پذیرنده {m_k} ({c_trans})"
+            else:
+                title = entity_id
         elif mode_type == "psp":
             w_tx = f"psp_code = '{entity_id}'"
             q_psp = f"""
@@ -1379,7 +1398,7 @@ def compare_entities(
             p_row = con.execute(q_psp).fetchone()
             return {
                 "id": entity_id,
-                "title": f"درگاه {entity_id}" if not is_en else f"Gateway {entity_id}",
+                "title": f"Gateway {entity_id}" if is_en else f"درگاه {entity_id}",
                 "total_sessions": p_row[0] or 0,
                 "verified_sessions": p_row[1] or 0,
                 "success_rate": p_row[2] or 0.0,
@@ -1401,30 +1420,23 @@ def compare_entities(
             ROUND(COUNT(CASE WHEN session_status = 'Verified' THEN 1 END) * 100.0 / NULLIF(COUNT(*), 0), 2) AS success_rate,
             SUM(CASE WHEN session_status = 'Verified' THEN amount ELSE 0 END)/10 AS gmv_toman,
             SUM(CASE WHEN session_status = 'Paid' THEN amount ELSE 0 END)/10 AS unv_loss_toman,
-            ROUND(AVG(amount)/10, 0) AS avg_ticket_toman
+            ROUND(AVG(CASE WHEN session_status = 'Verified' THEN amount ELSE NULL END)/10, 0) AS avg_ticket_toman
         FROM mv_session_summary
         WHERE {w};
         """
         row = con.execute(q).fetchone()
         
+        # Latency & Preferred PSP from raw transactions
         q_lat = f"""
-        SELECT ROUND(AVG(init_time_ms), 1) 
-        FROM transactions 
-        WHERE {w};
+        SELECT 
+            ROUND(AVG(init_time_ms), 1) as avg_latency,
+            MODE(psp_code) as top_psp
+        FROM transactions
+        WHERE {w} AND psp_code != 'Unknown';
         """
         lat_row = con.execute(q_lat).fetchone()
-        lat = lat_row[0] if lat_row and lat_row[0] else 180.0
-        
-        q_best_psp = f"""
-        SELECT psp_code
-        FROM transactions
-        WHERE {w} AND psp_code != 'Unknown'
-        GROUP BY psp_code
-        ORDER BY COUNT(CASE WHEN try_status='Verified' THEN 1 END) DESC
-        LIMIT 1;
-        """
-        best_p_row = con.execute(q_best_psp).fetchone()
-        best_p = best_p_row[0] if best_p_row else "SEP"
+        avg_lat = float(lat_row[0] or 0.0) if lat_row and lat_row[0] else 180.0
+        top_p = lat_row[1] if lat_row and lat_row[1] else "PSP-03"
 
         return {
             "id": entity_id,
@@ -1435,8 +1447,8 @@ def compare_entities(
             "gmv_toman": int(row[3] or 0),
             "unv_loss_toman": int(row[4] or 0),
             "avg_ticket_toman": int(row[5] or 0),
-            "avg_latency_ms": float(lat),
-            "top_psp": best_p,
+            "avg_latency_ms": avg_lat,
+            "top_psp": top_p,
             "peak_hour": "21:00"
         }
 

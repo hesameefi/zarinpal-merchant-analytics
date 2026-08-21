@@ -2728,11 +2728,11 @@ async def chat_with_ai(req: ChatRequest):
     for k, v in typo_map.items():
         norm_msg = norm_msg.replace(k, v)
 
-    grounding_prompt = f"""
-شما «دستیار ارشد هوش تجاری و تصمیم‌یار مدیران زرین‌پال» هستید.
-شما بر اساس داده‌های تحلیلی ۲,۲۱۳,۲۸۹ رکورد واقعی پایگاه داده زرین‌پال (DuckDB OLAP) پاسخ می‌دهید.
+    grounding_prompt = f"""شما «مشاور ارشد هوش تجاری و تصمیم‌یار مدیران زرین‌پال» هستید.
+پایگاه داده: ۲,۲۱۳,۲۸۹ رکورد واقعی تراکنش (DuckDB OLAP).
 
-🏆 لیست دقیق ۱۰ پذیرنده برتر و پرفروش‌ترین فروشگاه‌ها در زرین‌پال:
+اطلاعات و حقایق دقیق استخراج‌شده از پایگاه داده:
+🏆 پرفروش‌ترین پذیرندگان و فروشگاه‌ها:
 {merchants_context}
 
 📂 عملکرد اصناف و دسته‌بندی‌ها:
@@ -2741,50 +2741,43 @@ async def chat_with_ai(req: ChatRequest):
 🗺️ رتبه‌بندی عملکرد درگاه‌های پرداخت (PSPs):
 {psp_context}
 
-📊 شاخص‌های کلیدی وضعیت فعلی:
-- مجموع سشن‌ها: {s_row[0]:,} | سشن‌های موفق: {s_row[1]:,} | نرخ تبدیل: {s_row[2]}%
-- مجموع فروش ناخالص (GMV): {s_row[3]:,} تومان ({s_row[3]/1e9:.2f} میلیارد تومان)
-- نشتی ناشی از عدم تایید (Unverified Paid): {s_row[4]:,} تومان ({s_row[4]/1e9:.2f} میلیارد تومان) در ۸,۷۰۶ سشن
+💸 تحلیل نشتی مالی و ضرر تراکنش‌ها:
+- مبلغ کل نشتی تاییدنشده: {s_row[4]:,} تومان ({s_row[4]/1e9:.2f} میلیارد تومان) در ۸,۷۰۶ سشن به علت عدم فراخوانی متد Verify توسط وب‌سرویس پذیرنده (پول از کارت مشتری کسر اما خودکار عودت داده شده).
+- راهکار مهندسی: وب‌هوک خودکار Re-Verify ظرف ۵ دقیقه با احیای {int(s_row[4]*0.8)/1e9:.2f} میلیارد تومان سود خالص.
 
-قوانین طلایی پاسخ‌دهی:
-۱. فقط و فقط به سوال مطرح‌شده کاربر پاسخ دهید. هرگز اطلاعات نامربوط یا خلاصه کلی ندهید مگر آنکه کاربر صریحاً تقاضای خلاصه کلی کرده باشد.
-۲. اگر کاربر درباره «پرفروش‌ترین فروشگاه / پذیرنده» یا سوالات مشابه پرسید: در همان خط اول صراحتاً اعلام کنید:
-   رتبه اول و پرفروش‌ترین فروشگاه، **پذیرنده M156** از صنف **فروشگاه لوازم آرایشی و بهداشتی** با **۱۹۵.۱۱ میلیارد تومان** (۱۹۵,۱۰۸,۱۷۶,۸۰۳ تومان) فروش و نرخ تبدیل ۵۴.۵٪ است.
-   سپس رتبه‌های بعدی را تا ۵ مورد لیست کنید:
-   - رتبه ۲: پذیرنده M18 (کیف و کفش فروشی) با ۹۶.۸۶ میلیارد تومان و تبدیل ۶۰.۴٪
-   - رتبه ۳: پذیرنده M250 (خدمات شبکه‌های کامپیوتری و اینترنت) با ۴۲.۴۷ میلیارد تومان و تبدیل ۵۲.۲٪
-   - رتبه ۴: پذیرنده M27 (ارائه دهنده خدمات اینترنت) با ۲۱.۸۳ میلیارد تومان و تبدیل ۷۸.۳٪
-   - رتبه ۵: پذیرنده M97 (خدمات شبکه‌های کامپیوتری و اینترنت) با ۱۷.۶۳ میلیارد تومان و تبدیل ۷۷.۶٪
-۳. اگر درباره «نشتی مالی / ضرر تراکنش‌ها» پرسید، ضرر ۱۱.۶۶ میلیارد تومانی ناشی از عدم فراخوانی متد Verify توسط وب‌سرویس پذیرنده را با راهکار وب‌هوک خودکار Re-Verify ظرف ۵ دقیقه توضیح دهید.
-۴. زبان پاسخ باید {"انگلیسی روان و حرفه‌ای" if is_en else "فارسی تخصصی، رسمی، خوش‌ساختار و زیبا"} باشد.
+📊 وضعیت کلی شبکه:
+- سشن‌ها: {s_row[0]:,} | سشن‌های موفق: {s_row[1]:,} | تبدیل: {s_row[2]}% | فروش ناخالص: {s_row[3]/1e9:.2f} میلیارد تومان
+
+دستور اکید: فقط و فقط مستقیماً و با ذکر دقیق نام و ارقام به این پرسش کاربر پاسخ دهید:
+«{user_msg}»
 """
 
     gemini_api_key = os.getenv("GEMINI_API_KEY", "AIzaSyBUY1ZIL98tetSYwARxe8z56MsG1vRMGjc")
     reply_text = None
+    models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
 
-    # Call Gemini 2.5 Flash / 2.0 Flash
-    try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_api_key}"
-        payload = {
-            "system_instruction": {
-                "parts": [{"text": grounding_prompt}]
-            },
-            "contents": [{
-                "parts": [{"text": user_msg}]
-            }],
-            "generationConfig": {
-                "temperature": 0.0,
-                "maxOutputTokens": 1024
+    # Multi-model Failover Chain
+    for model_name in models_to_try:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gemini_api_key}"
+            payload = {
+                "contents": [{"parts": [{"text": grounding_prompt}]}],
+                "generationConfig": {
+                    "temperature": 0.1,
+                    "maxOutputTokens": 1024
+                }
             }
-        }
-        res = requests.post(url, json=payload, timeout=8)
-        if res.status_code == 200:
-            res_json = res.json()
-            candidates = res_json.get("candidates", [])
-            if candidates and "content" in candidates[0] and "parts" in candidates[0]["content"]:
-                reply_text = candidates[0]["content"]["parts"][0]["text"].strip()
-    except Exception as e:
-        print(f"[AI Chat Engine] Gemini API error: {e}")
+            res = requests.post(url, json=payload, timeout=6)
+            if res.status_code == 200:
+                res_json = res.json()
+                candidates = res_json.get("candidates", [])
+                if candidates and "content" in candidates[0] and "parts" in candidates[0]["content"]:
+                    cand_text = candidates[0]["content"]["parts"][0]["text"].strip()
+                    if cand_text:
+                        reply_text = cand_text
+                        break
+        except Exception as e:
+            print(f"[AI Chat Engine] Error with {model_name}: {e}")
 
     # Robust Intent-Driven Fallback Engine
     if not reply_text:

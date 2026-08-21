@@ -1,0 +1,408 @@
+/* ==========================================================================
+   ArvanCloud Reseller Pro - Clean Enterprise WP-Admin Design System (Dual Theme)
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Yekan Bakh';
+    src: url('../fonts/YekanBakh-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Yekan Bakh';
+    src: url('../fonts/YekanBakh-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Yekan Bakh';
+    src: url('../fonts/YekanBakh-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Yekan Bakh';
+    src: url('../fonts/YekanBakh-Black.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ==========================================================================
+   Full Admin Background Control for Dark Mode
+   ========================================================================== */
+body.arvan-admin-dark-theme,
+body.arvan-admin-dark-theme #wpwrap,
+body.arvan-admin-dark-theme #wpbody,
+body.arvan-admin-dark-theme #wpbody-content,
+body.arvan-admin-dark-theme #wpcontent {
+    background-color: #06090e !important;
+    background: #06090e !important;
+    color: #f8fafc !important;
+    transition: background-color 0.25s ease;
+}
+
+/* Base Wrapper on WP Admin */
+.arvan-admin-wrap {
+    font-family: 'Yekan Bakh', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    direction: rtl;
+    text-align: right;
+    margin: 20px 20px 0 0;
+    max-width: 1560px;
+    box-sizing: border-box;
+    transition: all 0.25s ease;
+}
+
+.arvan-admin-wrap * {
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+/* Header Area */
+.arvan-admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 16px;
+    transition: border-color 0.25s ease;
+}
+
+.arvan-admin-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.arvan-admin-title h1 {
+    margin: 0 !important;
+    font-size: 23px !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.25s ease;
+}
+
+.arvan-version-badge {
+    background: linear-gradient(135deg, #00baba, #087373);
+    color: #06090e;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 186, 186, 0.25);
+}
+
+/* Luxury Toolbar Card */
+.arvan-admin-toolbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 24px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.05);
+    transition: all 0.25s ease;
+}
+
+.arvan-admin-toolbar .arvan-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.arvan-btn-admin {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+    font-family: inherit;
+    text-decoration: none;
+}
+
+.arvan-btn-admin-primary {
+    background: #00baba;
+    color: #06090e;
+    border-color: #00baba;
+}
+.arvan-btn-admin-primary:hover {
+    background: #009e9e;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0, 186, 186, 0.35);
+}
+
+.arvan-btn-admin-secondary {
+    background: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+.arvan-btn-admin-secondary:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+
+.arvan-btn-admin-danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+}
+.arvan-btn-admin-danger:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* KPI Bento Stats Grid */
+.arvan-admin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.arvan-admin-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.05);
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.arvan-admin-kpi-card:hover {
+    transform: translateY(-3px);
+    border-color: #00baba;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.arvan-admin-kpi-title {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.arvan-admin-kpi-value {
+    font-size: 25px;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.arvan-admin-kpi-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+/* Admin Card Container */
+.arvan-admin-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.06);
+    margin-bottom: 28px;
+    transition: all 0.25s ease;
+}
+
+.arvan-admin-card h2, .arvan-admin-card h3 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 14px;
+    transition: color 0.25s ease;
+}
+
+/* High-Contrast Crisp Tables */
+.arvan-admin-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    font-size: 13.5px !important;
+    transition: all 0.25s ease;
+}
+
+.arvan-admin-table th {
+    background: #f8fafc !important;
+    color: #475569 !important;
+    font-weight: 900 !important;
+    padding: 15px 18px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-top: none !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+}
+
+.arvan-admin-table td {
+    padding: 15px 18px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    color: #334155 !important;
+    vertical-align: middle !important;
+    background: #ffffff !important;
+}
+
+.arvan-admin-table tr:hover td {
+    background: #f8fafc !important;
+}
+
+.arvan-admin-table code {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0284c7 !important;
+    padding: 3px 8px !important;
+    border-radius: 6px !important;
+    font-family: monospace !important;
+    font-size: 12.5px !important;
+}
+
+/* Form Groups */
+.arvan-admin-form-group {
+    margin-bottom: 24px;
+}
+
+.arvan-admin-form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 8px;
+    transition: color 0.25s ease;
+}
+
+.arvan-admin-input, .arvan-admin-select {
+    width: 100%;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 12px 16px !important;
+    color: #0f172a !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    transition: all 0.2s ease;
+}
+
+.arvan-admin-input:focus, .arvan-admin-select:focus {
+    border-color: #00baba !important;
+    box-shadow: 0 0 0 3px rgba(0, 186, 186, 0.15) !important;
+    outline: none !important;
+}
+
+/* ==========================================================================
+   Dark Theme Variant for WP Admin (Active when body has .arvan-admin-dark-theme)
+   ========================================================================== */
+body.arvan-admin-dark-theme .arvan-admin-header {
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-title h1 {
+    color: #ffffff !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-header p {
+    color: #94a3b8 !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-toolbar,
+body.arvan-admin-dark-theme .arvan-admin-kpi-card,
+body.arvan-admin-dark-theme .arvan-admin-card {
+    background: #131b26 !important;
+    border-color: #1e293b !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-card h2,
+body.arvan-admin-dark-theme .arvan-admin-card h3 {
+    color: #ffffff !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-kpi-title {
+    color: #94a3b8 !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-kpi-value {
+    color: #ffffff !important;
+}
+body.arvan-admin-dark-theme .arvan-btn-admin-secondary {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+}
+body.arvan-admin-dark-theme .arvan-btn-admin-secondary:hover {
+    background: #334155 !important;
+    border-color: #475569 !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-table {
+    background: #131b26 !important;
+    border-color: #1e293b !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-table th {
+    background: #090e15 !important;
+    color: #94a3b8 !important;
+    border-bottom-color: #1e293b !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-table td {
+    background: #131b26 !important;
+    border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+    color: #cbd5e1 !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-table td strong {
+    color: #ffffff !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-table tr:hover td {
+    background: #182330 !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-input,
+body.arvan-admin-dark-theme .arvan-admin-select {
+    background: #090d12 !important;
+    border-color: #1e293b !important;
+    color: #ffffff !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-form-group label {
+    color: #f1f5f9 !important;
+}
+body.arvan-admin-dark-theme .arvan-admin-table code {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #38bdf8 !important;
+}
+
+@media (max-width: 1200px) {
+    .arvan-admin-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 768px) {
+    .arvan-admin-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    .arvan-admin-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

@@ -1138,30 +1138,6 @@
             </div>
         </section>
 
-        <!-- Section: Real-Time Early-Warning & Anomaly Detection Radar -->
-        <section class="glass-card anomaly-radar-section" id="radarSection" style="padding: 1.5rem; margin-top: 1.5rem; margin-bottom: 0.5rem; border-right: 4px solid var(--accent-rose);">
-            <div class="section-header" style="margin-bottom: 1.25rem;">
-                <div class="section-title">
-                    <span style="display: flex; align-items: center; gap: 0.5rem;" id="txtRadarTitle">
-                        <span class="pulsing-radar-dot"></span> ⚡ رادار دیده‌بان و هشدارهای زودهنگام ناهنجاری (Early-Warning Anomaly Radar)
-                    </span>
-                    <span class="section-badge" style="background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.4);" id="radarAlertCountBadge">در حال پایش...</span>
-                </div>
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" id="radarFilterPills">
-                    <button class="cat-tab-btn active" onclick="filterRadarAnomalies('ALL')" id="pillRadarAll">همه رویدادها</button>
-                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('CRITICAL')" id="pillRadarCrit" style="color: var(--accent-rose);">🔴 بحرانی</button>
-                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('WARNING')" id="pillRadarWarn" style="color: var(--accent-gold);">🟡 پایش سوئیچ</button>
-                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('GROWTH_SPIKE')" id="pillRadarGrowth" style="color: var(--accent-emerald);">🟢 جهش رشد</button>
-                </div>
-            </div>
-
-            <div class="insights-grid" id="radarAnomaliesContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem;">
-                <div style="text-align: center; color: var(--text-muted); padding: 1.5rem; grid-column: 1 / -1;">
-                    <em>⏳ در حال پویش ۲.۲۱ میلیون تراکنش برای کشف ناهنجاری‌های بلادرنگ...</em>
-                </div>
-            </div>
-        </section>
-
         <!-- 2. Visual Analytics Grid (6 Calibrated Charts - MOVED UP) -->
         <section class="charts-grid">
             <!-- Chart 1: Time Series Trend -->
@@ -1467,6 +1443,30 @@
                         <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.4rem;">پذیرندگان این دسته:</div>
                         <div id="listDorm" style="display: flex; flex-wrap: wrap; gap: 0.35rem;"></div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Real-Time Early-Warning & Anomaly Detection Radar (Placed before Leaderboard) -->
+        <section class="glass-card anomaly-radar-section" id="radarSection" style="padding: 1.5rem; margin-top: 1.5rem; margin-bottom: 0.5rem; border-right: 4px solid var(--accent-rose);">
+            <div class="section-header" style="margin-bottom: 1.25rem;">
+                <div class="section-title">
+                    <span style="display: flex; align-items: center; gap: 0.5rem;" id="txtRadarTitle">
+                        <span class="pulsing-radar-dot"></span> ⚡ رادار دیده‌بان و هشدارهای زودهنگام ناهنجاری (Early-Warning Anomaly Radar)
+                    </span>
+                    <span class="section-badge" style="background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.4);" id="radarAlertCountBadge">در حال پایش...</span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" id="radarFilterPills">
+                    <button class="cat-tab-btn active" onclick="filterRadarAnomalies('ALL')" id="pillRadarAll">همه رویدادها</button>
+                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('CRITICAL')" id="pillRadarCrit" style="color: var(--accent-rose);">🔴 بحرانی</button>
+                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('WARNING')" id="pillRadarWarn" style="color: var(--accent-gold);">🟡 پایش سوئیچ</button>
+                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('GROWTH_SPIKE')" id="pillRadarGrowth" style="color: var(--accent-emerald);">🟢 جهش رشد</button>
+                </div>
+            </div>
+
+            <div class="insights-grid" id="radarAnomaliesContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem;">
+                <div style="text-align: center; color: var(--text-muted); padding: 1.5rem; grid-column: 1 / -1;">
+                    <em>⏳ در حال پویش ۲.۲۱ میلیون تراکنش برای کشف ناهنجاری‌های بلادرنگ...</em>
                 </div>
             </div>
         </section>

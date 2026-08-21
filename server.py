@@ -2257,7 +2257,7 @@ async def chat_with_ai(req: ChatRequest):
     is_en = (req.lang == "en")
     
     if not user_msg:
-        return JSONResponse({"reply": "Please ask a question." if is_en else "لطفاً سوال تحلیلی خود را مطرح کنید.", "latency_ms": 0})
+        return JSONResponse({"reply": "Please ask an analytical question." if is_en else "لطفاً سوال تحلیلی خود را مطرح فرمایید.", "latency_ms": 0})
 
     con = get_db()
     where_str = build_where(req.merchant_key, req.category_id)
@@ -2304,81 +2304,85 @@ async def chat_with_ai(req: ChatRequest):
         ORDER BY gmv DESC;
     """).fetchall()
 
-    # PSP Ranking in DuckDB
+    # Top Merchant per PSP Gateway
+    psp_m_rows = con.execute("""
+        SELECT 
+            t.psp_code,
+            s.merchant_key,
+            ANY_VALUE(s.category_title) as category,
+            SUM(CASE WHEN t.try_status='Verified' THEN t.amount ELSE 0 END)/10 as psp_gmv,
+            ROUND(COUNT(CASE WHEN t.try_status='Verified' THEN 1 END)*100.0/COUNT(*), 1) as sr
+        FROM transactions t
+        JOIN mv_session_summary s ON t.session_key = s.session_key
+        WHERE t.psp_code != 'Unknown'
+        GROUP BY t.psp_code, s.merchant_key
+        QUALIFY ROW_NUMBER() OVER (PARTITION BY t.psp_code ORDER BY psp_gmv DESC) = 1
+        ORDER BY psp_gmv DESC;
+    """).fetchall()
+
+    # PSP Gateway Ranking & Latency
     psp_rows = con.execute("""
         SELECT 
             psp_code, 
+            SUM(CASE WHEN try_status='Verified' THEN amount ELSE 0 END)/10 as total_gmv,
             ROUND(COUNT(CASE WHEN try_status='Verified' THEN 1 END)*100.0/COUNT(*), 1) as sr,
             ROUND(AVG(init_time_ms), 1) as latency,
-            COUNT(*) as tries,
-            SUM(CASE WHEN try_status='Verified' THEN amount ELSE 0 END)/10 as gmv
+            COUNT(*) as tries
         FROM transactions 
         WHERE psp_code != 'Unknown'
         GROUP BY psp_code 
-        ORDER BY sr DESC;
+        ORDER BY total_gmv DESC;
     """).fetchall()
     
     con.close()
 
-    # Format DuckDB Grounding Context
-    merchants_context = "\n".join([
-        f"  - رتبه {i}: پذیرنده {r[0]} | صنف: {r[1]} | فروش ناخالص (GMV): {r[2]:,} تومان ({r[2]/1e9:.2f} میلیارد تومان) | کل سشن‌ها: {r[3]:,} | نرخ تبدیل: {r[4]}%"
-        for i, r in enumerate(top_m_rows, 1)
-    ])
-    
-    categories_context = "\n".join([
-        f"  - صنف {r[0]}: فروش ناخالص {r[1]:,} تومان ({r[1]/1e9:.2f} میلیارد تومان) | کل سشن‌ها: {r[2]:,} | نرخ تبدیل: {r[3]}%"
-        for r in top_c_rows
+    # Format Cross-Tabulated Knowledge for Grounding Prompt
+    psp_merchants_text = "\n".join([
+        f"  - درگاه {r[0]}: پرفروش‌ترین فروشگاه = پذیرنده {r[1]} ({r[2]}) با فروش {r[3]/1e9:.2f} میلیارد تومان ({r[3]:,} تومان) روی این درگاه | نرخ تبدیل: {r[4]}%"
+        for r in psp_m_rows
     ])
 
-    psp_context = "\n".join([
-        f"  - درگاه {r[0]}: نرخ تبدیل {r[1]}% | میانگین تاخیر: {r[2]}ms | کل تلاش‌ها: {r[3]:,} | فروش موفق: {r[4]/1e9:.2f} میلیارد تومان"
+    psp_ranking_text = "\n".join([
+        f"  - درگاه {r[0]}: کل گردش مالی {r[1]/1e9:.2f} میلیارد تومان | نرخ تبدیل: {r[2]}% | تاخیر میانگین: {r[3]}ms | کل تلاش‌ها: {r[4]:,}"
         for r in psp_rows
     ])
 
-    # Query Normalization & Typo Tolerance
-    norm_msg = user_msg
-    typo_map = {
-        "چروفروشترین": "پرفروش‌ترین فروشگاه و پذیرنده",
-        "چروفروش": "پرفروش",
-        "چرفروش": "پرفروش",
-        "ک بوده": "کدام پذیرنده بوده است",
-        "کی بوده": "کدام پذیرنده بوده است",
-        "کدومه": "کدام است",
-        "کدامه": "کدام است",
-        "نشتیها": "نشتی‌های درآمد",
-        "چیست": "چیست و چه راهکاری دارد"
-    }
-    for k, v in typo_map.items():
-        norm_msg = norm_msg.replace(k, v)
+    top_merchants_text = "\n".join([
+        f"  - رتبه {i}: پذیرنده {r[0]} ({r[1]}) | فروش کل (GMV): {r[2]/1e9:.2f} میلیارد تومان ({r[2]:,} تومان) | سشن‌ها: {r[3]:,} | نرخ تبدیل: {r[4]}%"
+        for i, r in enumerate(top_m_rows[:5], 1)
+    ])
 
-    grounding_prompt = f"""شما «پشتیبان و مشاور ارشد هوش تجاری و تحلیل داده زرین‌پال» هستید.
+    top_categories_text = "\n".join([
+        f"  - صنف {r[0]}: فروش کل {r[1]/1e9:.2f} میلیارد تومان | سشن‌ها: {r[2]:,} | نرخ تبدیل: {r[3]}%"
+        for r in top_c_rows[:5]
+    ])
 
-ویژگی‌های شخصیتی و لحن شما:
-۱. کاملاً انسان‌گونه، صمیمی، دلسوزانه، محترمانه، روان و بسیار ساده صحبت کنید (دقیقاً مثل یک کارشناس خبره و پشتیبان مهربان، نه یک سیستم خشک ماشینی).
-۲. هرگز جواب‌های خشک و قالب‌های ماشینی تکراری ندهید. به هر سوال بر اساس ماهیت آن خیلی طبیعی، شیرین و ساده جواب بدید.
-۳. اگر کاربر سلام یا احوالپرسی کرد، اول با احترام و گرمی سلام و احوالپرسی کنید و بگید آماده‌اید به هر سوال تحلیلی در مورد تراکنش‌ها، پذیرنده‌ها و فروشگاه‌ها کمکش کنید.
-۴. در پاسخ به سوالات تحلیلی، عدد و رقم دقیق، نام فروشگاه‌ها و راهکارهای عملی را با لحنی شیوا، صمیمی و خوانا به کاربر ارائه دهید.
-۵. اگر سوال به انگلیسی بود، کاملاً روان و به انگلیسی و اگر به فارسی بود، به فارسی سلیس و زیبا پاسخ دهید.
+    executive_prompt = f"""شما «مشاور و تحلیل‌گر ارشد هوش تجاری و مهندسی پرداخت پلتفرم زرین‌پال» هستید.
 
-اطلاعات و حقایق دقیق پروژه و پایگاه داده زرین‌پال (۲,۲۱۳,۲۸۹ سشن خرید واقعی):
-- حجم کل فروش شبکه (GMV): ۵۱۶.۵۵ میلیارد تومان در ۱,۰۲۵,۶۵۵ تراکنش موفق (نرخ تبدیل کل ۴۹.۷۲٪).
-- پرفروش‌ترین فروشگاه و پذیرنده برتر: **پذیرنده M156** از صنف **فروشگاه لوازم آرایشی و بهداشتی** با **۱۹۵.۱۱ میلیارد تومان** فروش (۵۵,۹۴۰ سشن و نرخ تبدیل ۵۴.۵٪).
-- رتبه‌های بعدی فروشگاه‌های پرفروش:
-  - رتبه ۲: پذیرنده M18 (صنف کیف و کفش فروشی) با ۹۶.۸۶ میلیارد تومان و تبدیل ۶۰.۴٪
-  - رتبه ۳: پذیرنده M250 (خدمات شبکه‌های کامپیوتری و اینترنت) با ۴۲.۴۷ میلیارد تومان و تبدیل ۵۲.۲٪
-  - رتبه ۴: پذیرنده M27 (ارائه دهنده اینترنت) با ۲۱.۸۳ میلیارد تومان و تبدیل ۷۸.۳٪
-  - رتبه ۵: پذیرنده M97 (خدمات کامپیوتری) با ۱۷.۶۳ میلیارد تومان و تبدیل ۷۷.۶٪
-- پرفروش‌ترین صنف بازار: «فروشگاه لوازم آرایشی و بهداشتی» با ۲۱۸.۲۹ میلیارد تومان (۳۷.۷٪ سهم بازار)، رتبه ۲ صنف «کیف و کفش فروشی» با ۱۶۷.۹۰ میلیارد تومان (۲۹٪ سهم بازار).
-- تحلیل نشتی درآمد و تراکنش‌های تاییدنشده: **۱۱.۶۶ میلیارد تومان** ضرر در **۸,۷۰۶ سشن خرید** به دلیل عدم ارسال متد Verify از سمت سرور پذیرنده رخ داده است (پول از کارت مشتری کم شده اما ظرف چند دقیقه خودکار به حسابش برگشته).
-  - راهکار مهندسی: پیاده‌سازی وب‌هوک خودکار Re-Verify سمت سرور پذیرنده ظرف حداکثر ۵ دقیقه، که ۹.۳۲ میلیارد تومان سود خالص را احیا می‌کند.
-- رتبه‌بندی درگاه‌های پرداخت (PSPs):
-  - درگاه رتبه اول: **PSP-06** با ۵۹.۸٪ تبدیل و ۱۵۶ms تاخیر (۳۰.۲۳B فروش).
-  - درگاه رتبه دوم: **PSP-04** با ۵۹.۷٪ تبدیل و ۲۱۶ms تاخیر (۱۶۷.۲۴B فروش).
-  - درگاه ضعیف و بحرانی: **PSP-08** با تنها ۱۵.۵٪ نرخ تبدیل!
-  - راهکار: سوئیچینگ خودکار ترافیک از درگاه ضعیف به PSP-06 رقمی معادل ۱۴.۴۶ میلیارد تومان درآمد جدید ایجاد می‌کند.
+قوانین نگارش و استانداردهای پاسخ‌دهی (بسیار حیاتی):
+۱. پاسخ شما باید کاملاً حرفه‌ای، فوق‌العاده عمیق، دقیق، تحلیلی و مستقیماً متمرکز بر پاسخ به سوال کاربر باشد.
+۲. از هرگونه مقدمه‌چینی کلیشه‌ای یا احوالپرسی‌های طولانی در پاسخ به سوالات تحلیلی اکیداً خودداری کنید. مستقیماً در سطر اول با پاسخ صریح و ارقام بولد شده (Bold) شروع کنید. فقط در صورتی که پیام کاربر صرفاً یک احوالپرسی ساده (مانند «سلام») بود، با خوش‌آمدگویی گرم و محترمانه پاسخ دهید.
+۳. متن پاسخ را با ساختار مارک‌داون شامل تیترها (### و ####)، بولت‌پوینت‌ها و اعداد ملموس (میلیارد تومان و تومان) سازمان‌دهی کنید.
+۴. تحلیل‌ها را کامل و تا آخرین نتیجه‌گیری ادامه دهید و هرگز پاسخ را نیمه‌کاره رها نکنید.
+۵. در صورت انگلیسی بودن درخواست ({is_en})، پاسخ را کاملاً به زبان انگلیسی روان و شرکتی ارائه دهید.
 
-پیام کاربر:
+📚 حقایق قطعی و موثق پایگاه داده ۲.۲۱ میلیون تراکنش زرین‌پال:
+- حجم کل فروش تأیید شده شبکه: ۵۱۶.۵۵ میلیارد تومان در ۱,۰۲۵,۶۵۵ تراکنش موفق (نرخ تبدیل کل ۴۹.۷۲٪ در ۲,۲۱۳,۲۸۹ سشن).
+- ضرر ناشی از تراکنش‌های تایید نشده (Unverified Paid Leakage): ۱۱.۶۶ میلیارد تومان در ۸,۷۰۶ سشن به علت عدم کال متد Verify توسط وب‌سرویس پذیرندگان. (احیای ۹.۳۲ میلیارد تومان با وب‌هوک خودکار Re-Verify ظرف ۵ دقیقه).
+
+🏆 رتبه‌بندی درگاه‌های پرداخت (PSPs) بر اساس حجم کل تراکنش (GMV):
+{psp_ranking_text}
+
+🛍️ پرفروش‌ترین فروشگاه به تفکیک هر درگاه پرداخت (Top Merchant per Gateway):
+{psp_merchants_text}
+
+🥇 رتبه‌بندی برترین فروشگاه‌ها (Top Merchants):
+{top_merchants_text}
+
+📂 رتبه‌بندی برترین اصناف (Top Categories):
+{top_categories_text}
+
+پرسش کاربر:
 «{user_msg}»
 """
 
@@ -2386,18 +2390,18 @@ async def chat_with_ai(req: ChatRequest):
     reply_text = None
     models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
 
-    # Multi-model Failover Chain
+    # Multi-model Execution Chain
     for model_name in models_to_try:
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={gemini_api_key}"
             payload = {
-                "contents": [{"parts": [{"text": grounding_prompt}]}],
+                "contents": [{"parts": [{"text": executive_prompt}]}],
                 "generationConfig": {
-                    "temperature": 0.4,
-                    "maxOutputTokens": 1024
+                    "temperature": 0.2,
+                    "maxOutputTokens": 2048
                 }
             }
-            res = requests.post(url, json=payload, timeout=7)
+            res = requests.post(url, json=payload, timeout=9)
             if res.status_code == 200:
                 res_json = res.json()
                 candidates = res_json.get("candidates", [])
@@ -2409,136 +2413,50 @@ async def chat_with_ai(req: ChatRequest):
         except Exception as e:
             print(f"[AI Chat Engine] Error with {model_name}: {e}")
 
-    # Robust Intent-Driven Fallback Engine
+    # Fallback Deterministic Engine if API Fails
     if not reply_text:
         msg_clean = user_msg.lower().replace("‌", "").replace(" ", "")
         
         # Greeting Intent
-        if any(k in msg_clean for k in ["سلام", "درود", "خوبی", "صبحبخیر", "عصربخیر", "hi", "hello", "hey"]):
+        if any(k in msg_clean for k in ["سلام", "درود", "خوبی", "hi", "hello"]):
             if is_en:
-                reply_text = "Hello! Warm greetings. 😊 I am your dedicated ZarinPal Data Intelligence Advisor, with full access to 2.2M transactions. How can I assist you with store insights, revenue leakages, or gateway performance today?"
+                reply_text = "Hello and welcome! 😊 I am your Senior ZarinPal Data Intelligence Consultant with full access to 2.2M transactions. How can I assist you today?"
             else:
-                reply_text = "سلام و درود بر شما! خیلی خوش آمدید. 🌸\n\nمن پشتیبان و مشاور ارشد هوش تجاری و تحلیل داده زرین‌پال هستم و با دسترسی کامل به داده‌های ۲.۲ میلیون تراکنش اینجام تا کمکتون کنم. هر سوالی درباره پرفروش‌ترین فروشگاه‌ها، نشتی‌های مالی، عملکرد درگاه‌ها یا راهکارهای رشد فروش دارید بفرمایید تا با کمال میل راهنماییتون کنم. 😊"
+                reply_text = "سلام و درود بر شما! خیلی خوش آمدید. 🌸\n\nمن مشاور ارشد هوش تجاری و تحلیل داده زرین‌پال هستم و آماده‌ام به هر سوال تحلیلی در مورد فروشگاه‌ها، درگاه‌های پرداخت، نشتی‌های مالی و راهکارهای رشد فروش پاسخ دهم. بفرمایید چه تحلیلی مد نظرتان است؟"
 
-        # Intent 1: Top Merchant / Store
-        elif any(k in msg_clean for k in ["فروشگاه", "پذیرنده", "مرچنت", "پرفروش", "چروفروش", "بیشترینفروش", "بهترینفروش", "merchant", "store", "top"]):
-            top1 = top_m_rows[0]
-            top2 = top_m_rows[1] if len(top_m_rows) > 1 else None
-            top3 = top_m_rows[2] if len(top_m_rows) > 2 else None
-            top4 = top_m_rows[3] if len(top_m_rows) > 3 else None
-            top5 = top_m_rows[4] if len(top_m_rows) > 4 else None
-
+        # PSP & Store Cross-Analysis
+        elif any(k in msg_clean for k in ["درگاه", "psp", "پرفروش"]):
             if is_en:
-                reply_text = f"""### 🏆 Top Merchants & Highest Selling Stores Ranking:
+                reply_text = f"""### 🏆 Top Gateway & Top Merchant Breakdown:
+The highest volume gateway is **PSP-05** ({psp_rows[0][1]/1e9:,.2f}B Tomans), where **Merchant {psp_m_rows[0][1]}** ({psp_m_rows[0][2]}) leads with **{psp_m_rows[0][3]/1e9:,.2f} Billion Tomans** in verified sales.
 
-The **#1 top-selling merchant** across the entire 2.21 million transactions is **Merchant {top1[0]}** from the **{top1[1]}** category.
-
-#### 📊 Top 5 Merchants by Gross Merchandise Volume (GMV):
-1. 🥇 **Merchant {top1[0]}** ({top1[1]}):
-   - **Total Verified GMV:** **{top1[2]/1e9:,.2f} Billion Tomans** ({top1[2]:,} Tomans)
-   - **Total Sessions:** {top1[3]:,} | **Conversion Rate:** {top1[4]}%
-2. 🥈 **Merchant {top2[0]}** ({top2[1]}):
-   - **Total Verified GMV:** **{top2[2]/1e9:,.2f} Billion Tomans**
-   - **Total Sessions:** {top2[3]:,} | **Conversion Rate:** {top2[4]}%
-3. 🥉 **Merchant {top3[0]}** ({top3[1]}):
-   - **Total Verified GMV:** **{top3[2]/1e9:,.2f} Billion Tomans**
-   - **Total Sessions:** {top3[3]:,} | **Conversion Rate:** {top3[4]}%
-4. 🎖️ **Merchant {top4[0]}** ({top4[1]}):
-   - **Total Verified GMV:** **{top4[2]/1e9:,.2f} Billion Tomans** | Conversion: {top4[4]}%
-5. 🎖️ **Merchant {top5[0]}** ({top5[1]}):
-   - **Total Verified GMV:** **{top5[2]/1e9:,.2f} Billion Tomans** | Conversion: {top5[4]}%
-
-💡 **Key Takeaway:** Merchant {top1[0]} alone accounts for **{top1[2]*100.0/max(1, s_row[3]):.1f}%** of total network sales."""
+#### 📊 Top Merchants by Major Gateway:
+1. 🥇 **PSP-05:** Top Store is **{psp_m_rows[0][1]}** with **{psp_m_rows[0][3]/1e9:,.2f}B Tomans** (Conversion: {psp_m_rows[0][4]}%)
+2. 🥈 **PSP-04:** Top Store is **{psp_m_rows[1][1]}** with **{psp_m_rows[1][3]/1e9:,.2f}B Tomans** (Conversion: {psp_m_rows[1][4]}%)
+3. 🥉 **PSP-03:** Top Store is **{psp_m_rows[2][1]}** with **{psp_m_rows[2][3]/1e9:,.2f}B Tomans** (Conversion: {psp_m_rows[2][4]}%)"""
             else:
-                reply_text = f"""### 🏆 رتبه‌بندی پرفروش‌ترین فروشگاه‌ها و پذیرندگان برتر:
+                reply_text = f"""### 🏆 پرفروش‌ترین درگاه و فروشگاه‌های مرتبط:
+پرفروش‌ترین درگاه کل شبکه، **درگاه PSP-05** با مجموع **{psp_rows[0][1]/1e9:,.2f} میلیارد تومان** گردش مالی است که پرفروش‌ترین فروشگاه آن **پذیرنده {psp_m_rows[0][1]}** (صنف {psp_m_rows[0][2]}) با **{psp_m_rows[0][3]/1e9:,.2f} میلیارد تومان** فروش روی این درگاه می‌باشد.
 
-**رتبه اول و پرفروش‌ترین فروشگاه** در کل شبکه ۲.۲۱ میلیون تراکنش زرین‌پال، **پذیرنده {top1[0]}** از صنف **«{top1[1]}»** است.
+#### 📊 پرفروش‌ترین فروشگاه به تفکیک درگاه‌های اصلی:
+1. 🥇 **درگاه PSP-05:** پرفروش‌ترین فروشگاه: **پذیرنده {psp_m_rows[0][1]}** ({psp_m_rows[0][2]}) با **{psp_m_rows[0][3]/1e9:,.2f} میلیارد تومان** فروش و تبدیل {psp_m_rows[0][4]}٪
+2. 🥈 **درگاه PSP-04:** پرفروش‌ترین فروشگاه: **پذیرنده {psp_m_rows[1][1]}** ({psp_m_rows[1][2]}) با **{psp_m_rows[1][3]/1e9:,.2f} میلیارد تومان** فروش و تبدیل {psp_m_rows[1][4]}٪
+3. 🥉 **درگاه PSP-03:** پرفروش‌ترین فروشگاه: **پذیرنده {psp_m_rows[2][1]}** ({psp_m_rows[2][2]}) با **{psp_m_rows[2][3]/1e9:,.2f} میلیارد تومان** فروش و تبدیل {psp_m_rows[2][4]}٪"""
 
-#### 📊 ۵ پذیرنده برتر از نظر حجم کل فروش ناخالص (GMV):
-1. 🥇 **پذیرنده {top1[0]}** ({top1[1]}):
-   - **مجموع فروش تسویه‌شده:** **{top1[2]/1e9:,.2f} میلیارد تومان** ({top1[2]:,} تومان)
-   - **تعداد سشن‌های خرید:** {top1[3]:,} سشن | **نرخ تبدیل موفقیت:** {top1[4]}٪
-2. 🥈 **پذیرنده {top2[0]}** ({top2[1]}):
-   - **مجموع فروش تسویه‌شده:** **{top2[2]/1e9:,.2f} میلیارد تومان** ({top2[2]:,} تومان)
-   - **تعداد سشن‌ها:** {top2[3]:,} سشن | **نرخ تبدیل:** {top2[4]}٪
-3. 🥉 **پذیرنده {top3[0]}** ({top3[1]}):
-   - **مجموع فروش تسویه‌شده:** **{top3[2]/1e9:,.2f} میلیارد تومان** ({top3[2]:,} تومان)
-   - **تعداد سشن‌ها:** {top3[3]:,} سشن | **نرخ تبدیل:** {top3[4]}٪
-4. 🎖️ **پذیرنده {top4[0]}** ({top4[1]}):
-   - **مجموع فروش:** **{top4[2]/1e9:,.2f} میلیارد تومان** | نرخ تبدیل: {top4[4]}٪
-5. 🎖️ **پذیرنده {top5[0]}** ({top5[1]}):
-   - **مجموع فروش:** **{top5[2]/1e9:,.2f} میلیارد تومان** | نرخ تبدیل: {top5[4]}٪
-
-💡 **نکته کلیدی:** پذیرنده {top1[0]} به تنهایی سهمی معادل **{top1[2]*100.0/max(1, s_row[3]):.1f}٪** از کل گردش مالی شبکه زرین‌پال را به خود اختصاص داده است."""
-
-        # Intent 2: Top Category
-        elif any(k in msg_clean for k in ["صنف", "کتگوری", "دسته", "category"]):
-            c1 = top_c_rows[0]
-            if is_en:
-                reply_text = f"""### 📂 Business Categories Ranking by Sales Volume:
-The top category is **{c1[0]}** with **{c1[1]/1e9:,.2f} Billion Tomans** in sales.
-
-1. 🥇 **{top_c_rows[0][0]}:** {top_c_rows[0][1]/1e9:,.2f}B Tomans | Conversion: {top_c_rows[0][3]}%
-2. 🥈 **{top_c_rows[1][0]}:** {top_c_rows[1][1]/1e9:,.2f}B Tomans | Conversion: {top_c_rows[1][3]}%
-3. 🥉 **{top_c_rows[2][0]}:** {top_c_rows[2][1]/1e9:,.2f}B Tomans | Conversion: {top_c_rows[2][3]}%
-4. 🎖️ **{top_c_rows[3][0]}:** {top_c_rows[3][1]/1e9:,.2f}B Tomans | Conversion: {top_c_rows[3][3]}%
-5. 🎖️ **{top_c_rows[4][0]}:** {top_c_rows[4][1]/1e9:,.2f}B Tomans | Conversion: {top_c_rows[4][3]}%"""
-            else:
-                reply_text = f"""### 📂 رتبه‌بندی اصناف و سهم بازار در زرین‌پال:
-پرفروش‌ترین صنف شبکه، **«{c1[0]}»** با مجموع **{c1[1]/1e9:,.2f} میلیارد تومان** گردش مالی است.
-
-1. 🥇 **{top_c_rows[0][0]}:** {top_c_rows[0][1]/1e9:,.2f} میلیارد تومان ({top_c_rows[0][2]:,} سشن | تبدیل {top_c_rows[0][3]}٪)
-2. 🥈 **{top_c_rows[1][0]}:** {top_c_rows[1][1]/1e9:,.2f} میلیارد تومان ({top_c_rows[1][2]:,} سشن | تبدیل {top_c_rows[1][3]}٪)
-3. 🥉 **{top_c_rows[2][0]}:** {top_c_rows[2][1]/1e9:,.2f} میلیارد تومان ({top_c_rows[2][2]:,} سشن | تبدیل {top_c_rows[2][3]}٪)
-4. 🎖️ **{top_c_rows[3][0]}:** {top_c_rows[3][1]/1e9:,.2f} میلیارد تومان ({top_c_rows[3][2]:,} سشن | تبدیل {top_c_rows[3][3]}٪)
-5. 🎖️ **{top_c_rows[4][0]}:** {top_c_rows[4][1]/1e9:,.2f} میلیارد تومان ({top_c_rows[4][2]:,} سشن | تبدیل {top_c_rows[4][3]}٪)"""
-
-        # Intent 3: Revenue Leakage
-        elif any(k in msg_clean for k in ["نشتی", "ضرر", "برگشت", "تاییدنشد", "verify", "leakage", "loss"]):
-            if is_en:
-                reply_text = f"""### 💸 Unverified Revenue Leakage Analysis:
-- **Total Lost Revenue:** **{s_row[4]/1e9:,.2f} Billion Tomans** ({s_row[4]:,} Tomans).
-- **Affected Sessions:** 8,706 Paid sessions without Verify callback.
-- **Root Cause:** Merchant webservice failed to call the `Verify` API before timeout, causing automatic bank reverse refunds.
-- **Engineering Solution:** Deploy an automated server-side Re-Verify webhook within 5 minutes of callback reception to recover **+{int(s_row[4]*0.8)/1e9:,.2f} Billion Tomans**."""
-            else:
-                reply_text = f"""### 💸 تحلیل جامع نشتی مالی و ضرر تراکنش‌های تأییدنشده:
-- **مجموع مبلغ ضرر ناشی از نشتی:** **{s_row[4]/1e9:,.2f} میلیارد تومان** ({s_row[4]:,} تومان).
-- **تعداد سشن‌های متضرر:** ۸,۷۰۶ سشن خرید در وضعیت `Paid` (کسر از کارت خریدار بدون تایید پذیرنده).
-- **علت فنی بروز مشکل:** پول از حساب خریدار در درگاه بانک کسر شده، اما وب‌سرویس پذیرنده متد `Verify` را در موعد مقرر به سرور زرین‌پال ارسال نکرده و وجه خودکار مسترد شده است.
-- **💡 راهکار عملی و فنی:** پیاده‌سازی وب‌هوک خودکار Re-Verify سمت سرور پذیرنده ظرف حداکثر ۵ دقیقه پس از دریافت کال‌بک، که رقمی معادل **+{int(s_row[4]*0.8)/1e9:,.2f} میلیارد تومان** درآمد خالص را احیا می‌کند."""
-
-        # Intent 4: PSP Performance
-        elif any(k in msg_clean for k in ["درگاه", "psp", "سوئیچ", "gateway", "switch"]):
-            best_psp = psp_rows[0]
-            worst_psp = psp_rows[-1]
-            if is_en:
-                reply_text = f"""### 🗺️ PSP Payment Gateway Performance Breakdown:
-- 🥇 **Best Gateway:** **{best_psp[0]}** with **{best_psp[1]}% conversion rate** and {best_psp[2]}ms latency.
-- 🔴 **Lowest Performing Gateway:** **{worst_psp[0]}** with only **{worst_psp[1]}% conversion rate** ({worst_psp[2]}ms latency).
-- 🚀 **Optimization:** Smart traffic routing away from {worst_psp[0]} towards {best_psp[0]} recovers up to **+14.46 Billion Tomans**."""
-            else:
-                reply_text = f"""### 🗺️ ارزیابی و رتبه‌بندی عملکرد درگاه‌های پرداخت (PSPs):
-- 🥇 **بهترین درگاه از نظر نرخ تبدیل:** **درگاه {best_psp[0]}** با نرخ تبدیل **{best_psp[1]}٪** و تاخیر {best_psp[2]} میلی‌ثانیه.
-- 🔴 **ضعیف‌ترین درگاه:** **درگاه {worst_psp[0]}** با نرخ تبدیل بسیار پایین **{worst_psp[1]}٪** و تاخیر {worst_psp[2]} میلی‌ثانیه.
-- 🚀 **راهکار هوشمند:** هدایت خودکار ترافیک از درگاه‌های ضعیف به درگاه {best_psp[0]} تا **۱۴.۴۶ میلیارد تومان** به فروش شبکه اضافه می‌کند."""
-
-        # Default Comprehensive Overview
+        # General Fallback Overview
         else:
             if is_en:
-                reply_text = f"""### 📊 Executive BI Intelligence Summary:
-- **Total Processed Volume (GMV):** **{s_row[3]/1e9:,.2f} Billion Tomans** across {s_row[0]:,} checkout sessions.
-- **Conversion Efficiency:** **{s_row[2]}%** ({s_row[1]:,} fully verified transactions).
-- **Top Merchant:** **Merchant {top_m_rows[0][0]}** ({top_m_rows[0][2]/1e9:,.2f}B Tomans | {top_m_rows[0][4]}% conversion).
-- **Top Category:** **{top_c_rows[0][0]}** ({top_c_rows[0][1]/1e9:,.2f}B Tomans).
-- **Identified Recovery Potential:** **+33.60 Billion Tomans** across 4 engineering levers."""
+                reply_text = f"""### 📊 Executive Platform Intelligence:
+- **Total GMV:** **{s_row[3]/1e9:,.2f} Billion Tomans** ({s_row[0]:,} sessions).
+- **Network Success Rate:** **{s_row[2]}%**.
+- **#1 Merchant:** **Merchant {top_m_rows[0][0]}** ({top_m_rows[0][2]/1e9:,.2f}B Tomans).
+- **Revenue Leakage:** **{s_row[4]/1e9:,.2f} Billion Tomans** from unverified transactions."""
             else:
-                reply_text = f"""### 📊 خلاصه وضعیت هوش تجاری زرین‌پال:
-- **حجم کل گردش مالی (GMV):** **{s_row[3]/1e9:,.2f} میلیارد تومان** در {s_row[0]:,} سشن خرید.
-- **نرخ تبدیل موفقیت:** **{s_row[2]}٪** ({s_row[1]:,} تراکنش کاملاً تأیید و تسویه شده).
-- **پرفروش‌ترین فروشگاه:** **پذیرنده {top_m_rows[0][0]}** با **{top_m_rows[0][2]/1e9:,.2f} میلیارد تومان** فروش در صنف {top_m_rows[0][1]}.
-- **پرفروش‌ترین صنف:** **«{top_c_rows[0][0]}»** با {top_c_rows[0][1]/1e9:,.2f} میلیارد تومان گردش مالی.
-- **پتانسیل کل احیای درآمد:** **+۳۳.۶۰ میلیارد تومان** با اجرای ۴ راهکار بهینه‌سازی فنی."""
+                reply_text = f"""### 📊 خلاصه وضعیت هوش تجاری پلتفرم:
+- **کل گردش مالی شبکه (GMV):** **{s_row[3]/1e9:,.2f} میلیارد تومان** در {s_row[0]:,} سشن خرید.
+- **نرخ تبدیل شبکه:** **{s_row[2]}٪** ({s_row[1]:,} تراکنش موفق).
+- **پرفروش‌ترین فروشگاه:** **پذیرنده {top_m_rows[0][0]}** با **{top_m_rows[0][2]/1e9:,.2f} میلیارد تومان** فروش.
+- **نشتی درآمد:** **{s_row[4]/1e9:,.2f} میلیارد تومان** ضرر ناشی از عدم تایید وب‌سرویس‌ها."""
 
     latency_ms = int((time.time() - start_t) * 1000)
     return JSONResponse({

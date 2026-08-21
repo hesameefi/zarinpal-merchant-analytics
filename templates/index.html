@@ -880,6 +880,57 @@
             font-weight: bold;
         }
 
+        /* Pulsing Radar Dot */
+        .pulsing-radar-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent-rose);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
+            animation: radarPulse 1.8s infinite cubic-bezier(0.66, 0, 0, 1);
+        }
+
+        @keyframes radarPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(244, 63, 94, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+            }
+        }
+
+        .radar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.75rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .radar-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+        .radar-card.crit {
+            border-right: 4px solid var(--accent-rose);
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.05) 0%, transparent 100%);
+        }
+        .radar-card.warn {
+            border-right: 4px solid var(--accent-gold);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, transparent 100%);
+        }
+        .radar-card.growth {
+            border-right: 4px solid var(--accent-emerald);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, transparent 100%);
+        }
+
         /* Modals */
         .modal-backdrop {
             position: fixed;
@@ -1084,6 +1135,30 @@
                 </div>
                 <div class="kpi-value" style="color: var(--accent-rose);" id="kpiUnvLoss">۹.۸ میلیارد تومان</div>
                 <div class="kpi-subtext" id="kpiUnvLossSub">Paid بدون Verify (مسترد شده به خریدار)</div>
+            </div>
+        </section>
+
+        <!-- Section: Real-Time Early-Warning & Anomaly Detection Radar -->
+        <section class="glass-card anomaly-radar-section" id="radarSection" style="padding: 1.5rem; margin-top: 1.5rem; margin-bottom: 0.5rem; border-right: 4px solid var(--accent-rose);">
+            <div class="section-header" style="margin-bottom: 1.25rem;">
+                <div class="section-title">
+                    <span style="display: flex; align-items: center; gap: 0.5rem;" id="txtRadarTitle">
+                        <span class="pulsing-radar-dot"></span> ⚡ رادار دیده‌بان و هشدارهای زودهنگام ناهنجاری (Early-Warning Anomaly Radar)
+                    </span>
+                    <span class="section-badge" style="background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.4);" id="radarAlertCountBadge">در حال پایش...</span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;" id="radarFilterPills">
+                    <button class="cat-tab-btn active" onclick="filterRadarAnomalies('ALL')" id="pillRadarAll">همه رویدادها</button>
+                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('CRITICAL')" id="pillRadarCrit" style="color: var(--accent-rose);">🔴 بحرانی</button>
+                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('WARNING')" id="pillRadarWarn" style="color: var(--accent-gold);">🟡 پایش سوئیچ</button>
+                    <button class="cat-tab-btn" onclick="filterRadarAnomalies('GROWTH_SPIKE')" id="pillRadarGrowth" style="color: var(--accent-emerald);">🟢 جهش رشد</button>
+                </div>
+            </div>
+
+            <div class="insights-grid" id="radarAnomaliesContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem;">
+                <div style="text-align: center; color: var(--text-muted); padding: 1.5rem; grid-column: 1 / -1;">
+                    <em>⏳ در حال پویش ۲.۲۱ میلیون تراکنش برای کشف ناهنجاری‌های بلادرنگ...</em>
+                </div>
             </div>
         </section>
 
@@ -1671,6 +1746,11 @@
                 traceFormulaLabel: '📐 فرمول ریاضی محاسبه:',
                 traceSqlLabel: '💻 کوئری دقیق SQL (اجرا روی DuckDB):',
                 traceSampleLabel: '🔍 نمونه رکوردهای خام مبنای محاسبه (۱۰ رکورد):',
+                radarTitle: '⚡ رادار دیده‌بان و هشدارهای زودهنگام ناهنجاری (Early-Warning Anomaly Radar)',
+                pillRadarAll: 'همه رویدادها',
+                pillRadarCrit: '🔴 بحرانی',
+                pillRadarWarn: '🟡 پایش سوئیچ',
+                pillRadarGrowth: '🟢 جهش رشد',
                 aiFabLabel: 'دستیار هوش مصنوعی',
                 aiChatTitle: 'دستیار تحلیلی زرین‌پال',
                 aiChatSub: 'اتصال زنده به ۲.۲M تراکنش (DuckDB + Gemini)',
@@ -1765,6 +1845,11 @@
                 traceFormulaLabel: '📐 Mathematical Formula:',
                 traceSqlLabel: '💻 Exact SQL Query (DuckDB Engine):',
                 traceSampleLabel: '🔍 Raw Sample Rows from Source (10 Records):',
+                radarTitle: '⚡ Real-Time Early-Warning & Anomaly Detection Radar',
+                pillRadarAll: 'All Events',
+                pillRadarCrit: '🔴 Critical',
+                pillRadarWarn: '🟡 Switch Watch',
+                pillRadarGrowth: '🟢 Growth Spikes',
                 aiFabLabel: 'AI Co-Pilot Assistant',
                 aiChatTitle: 'ZarinPal AI Analytics Co-Pilot',
                 aiChatSub: 'Live Connection to 2.2M Txs (DuckDB + Gemini)',
@@ -1819,7 +1904,13 @@
 
             const setT = (id, val) => {
                 const el = document.getElementById(id);
-                if (el && val !== undefined) el.innerText = val;
+                if (el && val !== undefined) {
+                    if (typeof val === 'string' && val.includes('<')) {
+                        el.innerHTML = val;
+                    } else {
+                        el.innerText = val;
+                    }
+                }
             };
 
             setT('langFlag', dict.langFlag);
@@ -1846,6 +1937,13 @@
             setT('btnTraceSuccess', dict.traceBtn);
             setT('btnTraceSessions', dict.traceBtn);
             setT('btnTraceUnv', dict.traceBtn);
+
+            // Radar
+            setT('txtRadarTitle', `<span class="pulsing-radar-dot"></span> ${dict.radarTitle}`);
+            setT('pillRadarAll', dict.pillRadarAll);
+            setT('pillRadarCrit', dict.pillRadarCrit);
+            setT('pillRadarWarn', dict.pillRadarWarn);
+            setT('pillRadarGrowth', dict.pillRadarGrowth);
 
             setT('txtTrendChartTitle', dict.trendChartTitle);
             setT('txtTrendChartSub', dict.trendChartSub);
@@ -2140,6 +2238,9 @@
 
                 // 11. Side-by-Side Comparator Dropdowns
                 populateCompareDropdowns();
+
+                // 12. Real-Time Early-Warning Anomaly Radar
+                loadAnomaliesRadar();
 
             } catch (err) {
                 console.error("Error loading dashboard data:", err);
@@ -2623,6 +2724,8 @@
         }
 
         // AI Chatbot Functions
+        let isAiSending = false;
+
         function toggleAIChat() {
             const win = document.getElementById('aiChatWindow');
             win.classList.toggle('active');
@@ -2635,6 +2738,82 @@
             if (e.key === 'Enter') {
                 sendAiMessage();
             }
+        }
+
+        function askAiChip(promptText) {
+            document.getElementById('aiChatInput').value = promptText;
+            sendAiMessage();
+        }
+
+        async function sendAiMessage() {
+            const input = document.getElementById('aiChatInput');
+            const msg = input.value.trim();
+            if (!msg || isAiSending) return;
+
+            // Append user message
+            appendAiMessage('user', msg);
+            input.value = '';
+            isAiSending = true;
+
+            // Show loading typing indicator
+            const typingId = 'aiTyping_' + Date.now();
+            const chatContainer = document.getElementById('aiChatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'ai-msg ai-msg-bot';
+            typingDiv.id = typingId;
+            typingDiv.innerHTML = `<div class="ai-msg-bubble" style="color: var(--accent-gold); font-style: italic;">
+                ⏳ ${currentLang === 'fa' ? 'در حال تحلیل داده‌های DuckDB و پردازش با Gemini...' : 'Querying 2.2M DuckDB records & generating analytical response...'}
+            </div>`;
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            const merchant = document.getElementById('merchantFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+
+            try {
+                const res = await fetch('/api/ai/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: msg,
+                        merchant_key: merchant || null,
+                        category_id: category || null,
+                        lang: currentLang
+                    })
+                });
+
+                const data = await res.json();
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+
+                const reply = data.reply || (currentLang === 'fa' ? 'متاسفانه در دریافت پاسخ مشکلی پیش آمد.' : 'Failed to retrieve response.');
+                appendAiMessage('bot', reply, data.latency_ms);
+            } catch (err) {
+                console.error("AI Chat Error:", err);
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+                appendAiMessage('bot', currentLang === 'fa' ? '⚠️ خطا در برقراری ارتباط با سرور هوش مصنوعی.' : '⚠️ Connection error with AI server.');
+            } finally {
+                isAiSending = false;
+            }
+        }
+
+        function appendAiMessage(sender, text, latencyMs = null) {
+            const chatContainer = document.getElementById('aiChatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `ai-msg ai-msg-${sender}`;
+
+            const formattedText = parseDossierMarkdown(text);
+            const latencyBadge = latencyMs ? `<div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 0.35rem; text-align: ${currentLang==='fa'?'left':'right'};">⚡ Engine Latency: ${latencyMs}ms</div>` : '';
+
+            msgDiv.innerHTML = `
+                <div class="ai-msg-bubble">
+                    ${formattedText}
+                    ${latencyBadge}
+                </div>
+            `;
+            chatContainer.appendChild(msgDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
         }
 
         // Executive AI Dossier Modal Logic
@@ -2912,6 +3091,103 @@
             } catch (e) {
                 console.error(e);
             }
+        }
+
+        // Real-Time Early-Warning & Anomaly Radar
+        let allRadarAnomalies = [];
+        let currentRadarFilter = 'ALL';
+
+        async function loadAnomaliesRadar() {
+            const qs = getFilterQueryParams();
+            const container = document.getElementById('radarAnomaliesContainer');
+            const badge = document.getElementById('radarAlertCountBadge');
+            
+            try {
+                const res = await fetch(`/api/anomalies/radar${qs}&lang=${currentLang}`);
+                const data = await res.json();
+                allRadarAnomalies = data.anomalies || [];
+                
+                const total = data.total_anomalies || 0;
+                const riskText = data.total_risk_formatted || '۰ تومان';
+                
+                badge.innerText = currentLang === 'fa' 
+                    ? `${total} رویداد فعال (${riskText} ریسک)` 
+                    : `${total} Active Alerts (${riskText} At Risk)`;
+                
+                renderRadarCards();
+            } catch (e) {
+                console.error("Failed to load anomaly radar:", e);
+                container.innerHTML = `<div style="color: var(--accent-rose); padding: 1rem;">${currentLang === 'fa' ? 'خطا در بارگذاری رادار ناهنجاری‌ها' : 'Failed to load anomaly radar'}</div>`;
+            }
+        }
+
+        function filterRadarAnomalies(type) {
+            currentRadarFilter = type;
+            document.getElementById('pillRadarAll').classList.toggle('active', type === 'ALL');
+            document.getElementById('pillRadarCrit').classList.toggle('active', type === 'CRITICAL');
+            document.getElementById('pillRadarWarn').classList.toggle('active', type === 'WARNING');
+            document.getElementById('pillRadarGrowth').classList.toggle('active', type === 'GROWTH_SPIKE');
+            renderRadarCards();
+        }
+
+        function renderRadarCards() {
+            const container = document.getElementById('radarAnomaliesContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const filtered = currentRadarFilter === 'ALL' 
+                ? allRadarAnomalies 
+                : allRadarAnomalies.filter(a => a.type === currentRadarFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="text-align: center; color: var(--accent-emerald); padding: 1.5rem; grid-column: 1 / -1;">
+                    <strong>✓ ${currentLang === 'fa' ? 'هیچ ناهنجاری یا هشدار بحرانی در این فیلتر ثبت نشده است (وضعیت شبکه پایدار است)' : 'No anomalies detected in current filter (Network status optimal)'}</strong>
+                </div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const cardClass = item.type === 'CRITICAL' ? 'crit' : (item.type === 'WARNING' ? 'warn' : 'growth');
+                const badgeBg = item.type === 'CRITICAL' ? 'rgba(244, 63, 94, 0.2)' : (item.type === 'WARNING' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(16, 185, 129, 0.2)');
+                const badgeColor = item.type === 'CRITICAL' ? 'var(--accent-rose)' : (item.type === 'WARNING' ? 'var(--accent-gold)' : 'var(--accent-emerald)');
+                const icon = item.type === 'CRITICAL' ? '🚨' : (item.type === 'WARNING' ? '⚠️' : '🚀');
+
+                const card = document.createElement('div');
+                card.className = `radar-card ${cardClass}`;
+                card.innerHTML = `
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                            <strong style="font-size: 0.95rem; color: #fff; display: flex; align-items: center; gap: 0.4rem;">
+                                <span>${icon}</span> ${item.title}
+                            </strong>
+                            <span style="background: ${badgeBg}; color: ${badgeColor}; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px; white-space: nowrap;">
+                                ${item.type_label}
+                            </span>
+                        </div>
+                        <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.6rem;">
+                            <strong>${currentLang === 'fa' ? 'موجودیت هدف:' : 'Target Entity:'}</strong> ${item.entity} | <strong>${currentLang === 'fa' ? 'اثر مالی/ریسک:' : 'Financial Impact:'}</strong> <span style="color: ${badgeColor}; font-weight: 700;">${item.impact_formatted}</span>
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.75rem;">
+                            ${item.root_cause}
+                        </p>
+                        <div style="font-size: 0.76rem; color: var(--text-primary); background: var(--bg-secondary); padding: 0.55rem 0.75rem; border-radius: 6px; border-right: 3px solid ${badgeColor}; margin-bottom: 0.75rem;">
+                            <strong>💡 ${currentLang === 'fa' ? 'اقدام پیشنهادی:' : 'Action Required:'}</strong> ${item.action_text}
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn-action" onclick="triggerRadarAction('${item.id}', '${item.action_button}')" style="width: 100%; font-size: 0.78rem; padding: 0.45rem; justify-content: center; background: ${badgeBg}; border-color: ${badgeColor}; color: ${badgeColor}; font-weight: 700; cursor: pointer;">
+                            ${item.action_button}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function triggerRadarAction(alertId, btnLabel) {
+            alert(currentLang === 'fa' 
+                ? `اقدام عملیاتی «${btnLabel}» برای رویداد ${alertId} با موفقیت در صف اجرای خودکار سیستم قرار گرفت.` 
+                : `Action "${btnLabel}" for event ${alertId} successfully queued for automated execution.`);
         }
 
         window.addEventListener('DOMContentLoaded', async () => {

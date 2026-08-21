@@ -2457,11 +2457,7 @@ async def chat_with_ai(req: ChatRequest):
 
         # 2. Category Benchmark / تناسب سنجی / سهم بازار
         elif any(k in msg_clean for k in ["تناسبسنجی", "تناسب", "سهمبازار", "بنچمارک", "بچمارک", "اصناف", "دستهها", "کتگوری", "صنف", "category", "benchmark"]):
-            cats = con.execute("""
-                SELECT category_title, SUM(CASE WHEN session_status='Verified' THEN amount ELSE 0 END)/10 as gmv,
-                       COUNT(*) as sess, ROUND(COUNT(CASE WHEN session_status='Verified' THEN 1 END)*100.0/COUNT(*), 1) as sr
-                FROM mv_session_summary GROUP BY category_title ORDER BY gmv DESC;
-            """).fetchall()
+            cats = top_c_rows
             tot_g = sum(c[1] for c in cats) or 1
             lines = [f"{i}. 🏷️ **صنف {c[0]}:** فروش **{c[1]/1e9:,.2f} میلیارد تومان** ({c[1]*100/tot_g:.1f}٪ سهم بازار) | نرخ تبدیل: **{c[3]}٪** ({c[2]:,} سشن)" for i, c in enumerate(cats, 1)]
             if is_en:

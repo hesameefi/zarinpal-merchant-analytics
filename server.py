@@ -2770,10 +2770,10 @@ async def chat_with_ai(req: ChatRequest):
                 "parts": [{"text": grounding_prompt}]
             },
             "contents": [{
-                "parts": [{"text": f"پرسش کاربر: {norm_msg}"}]
+                "parts": [{"text": user_msg}]
             }],
             "generationConfig": {
-                "temperature": 0.1,
+                "temperature": 0.0,
                 "maxOutputTokens": 1024
             }
         }

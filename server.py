@@ -2751,11 +2751,14 @@ async def chat_with_ai(req: ChatRequest):
     try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_api_key}"
         payload = {
-            "contents": [{
+            "system_instruction": {
                 "parts": [{"text": grounding_prompt}]
+            },
+            "contents": [{
+                "parts": [{"text": user_msg}]
             }],
             "generationConfig": {
-                "temperature": 0.2,
+                "temperature": 0.1,
                 "maxOutputTokens": 1024
             }
         }

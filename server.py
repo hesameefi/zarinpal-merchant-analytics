@@ -550,10 +550,12 @@ def get_merchants(
 @app.get("/api/actionable-insights")
 def get_actionable_insights(
     merchant_key: Optional[str] = None,
-    category_id: Optional[str] = None
+    category_id: Optional[str] = None,
+    lang: str = "fa"
 ):
     con = get_db()
     where_str = build_where(merchant_key, category_id)
+    is_en = (lang == "en")
     
     # 1. Unverified Loss
     unverified_q = f"""
@@ -686,10 +688,10 @@ def get_actionable_insights(
     ]
     
     for item in insights:
-        item["title"] = item["title_fa"]
-        item["details"] = item["details_fa"]
-        item["recommended_action"] = item["recommended_action_fa"]
-        item["summary"] = item["summary_fa"]
+        item["title"] = item["title_en"] if is_en else item["title_fa"]
+        item["summary"] = item["summary_en"] if is_en else item["summary_fa"]
+        item["details"] = item["details_en"] if is_en else item["details_fa"]
+        item["recommended_action"] = item["recommended_action_en"] if is_en else item["recommended_action_fa"]
         
     return {"insights": insights}
 

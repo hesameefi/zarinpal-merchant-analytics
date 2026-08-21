@@ -1524,10 +1524,10 @@
 
         <!-- Quick Starter Suggestion Chips -->
         <div class="ai-chips-bar" id="aiChipsBar">
-            <button class="ai-chip" onclick="askAiChip('بزرگترین نشتی درآمد مربوط به چیست؟')">💸 علت نشتی درآمد؟</button>
-            <button class="ai-chip" onclick="askAiChip('کدام صنف بیشترین فروش ناخالص را دارد؟')">🏆 پرفروش‌ترین صنف؟</button>
-            <button class="ai-chip" onclick="askAiChip('عملکرد درگاه‌های مختلف PSP چگونه است؟')">🗺️ بهترین درگاه PSP؟</button>
-            <button class="ai-chip" onclick="askAiChip('راهکار فوری برای افزایش نرخ تبدیل چیست؟')">🚀 راهکار افزایش تبدیل؟</button>
+            <button class="ai-chip" id="aiChip1" onclick="askAiChip(I18N[currentLang].aiChip1Prompt)">💸 علت نشتی درآمد؟</button>
+            <button class="ai-chip" id="aiChip2" onclick="askAiChip(I18N[currentLang].aiChip2Prompt)">🏆 پرفروش‌ترین صنف؟</button>
+            <button class="ai-chip" id="aiChip3" onclick="askAiChip(I18N[currentLang].aiChip3Prompt)">🗺️ بهترین درگاه PSP؟</button>
+            <button class="ai-chip" id="aiChip4" onclick="askAiChip(I18N[currentLang].aiChip4Prompt)">🚀 راهکار افزایش تبدیل؟</button>
         </div>
 
         <!-- Chat Message List -->
@@ -1667,6 +1667,7 @@
                 statusPill: '۲,۲۱۳,۲۸۹ رکورد فعال (DuckDB OLAP)',
                 themeDark: 'حالت روشن',
                 themeLight: 'حالت تیره',
+                dossierBtn: 'پرونده استراتژیک مدیرعامل',
                 exportBtn: 'خروجی گزارش',
                 filterLabel: '⚡ فیلتر بلادرنگ داده‌ها:',
                 allCategories: 'همه اصناف (کل ۵ صنف)',
@@ -1709,8 +1710,51 @@
                 simRetryLabel: 'نرخ ارتقای تلاش مجدد در سبد خرید:',
                 simLatencyLabel: 'بهینه‌سازی تاخیر و Pre-fetching توکن:',
                 simResultLabel: 'درآمد افزوده تخمینی در این تنظیمات:',
+                
+                // Deep Comparator
+                compareTitle: 'ابزار مقایسه تطبیقی دوگانه و تناسب‌سنجی دستی (Side-by-Side Deep Comparator)',
+                compareSub: 'مقایسه رو‌در‌رو و بی‌درنگ دو صنف، دو پذیرنده یا دو درگاه به همراه داوری تحلیلی هوش مصنوعی بر اساس ۲.۲۱ میلیون رکورد',
+                cmpModeCat: 'صنف به صنف',
+                cmpModeMerch: 'پذیرنده به پذیرنده',
+                cmpModePsp: 'درگاه به درگاه (PSP)',
+                lblEntityA: '🔵 موجودیت اول (مبنا A):',
+                lblEntityB: '🟡 موجودیت دوم (مقایسه B):',
+                txtRunCmpBtn: 'محاسبه و داوری هوش مصنوعی',
+                lblCmpGmv: 'فروش ناخالص (GMV)',
+                lblCmpSr: 'نرخ تبدیل نهایی',
+                lblCmpLoss: 'نشتی تاییدنشده (ضرر)',
+                lblCmpTicket: 'میانگین ارزش سبد',
+                lblCmpLat: 'تاخیر پاسخ‌دهی (Latency)',
+                lblCmpPsp: 'درگاه ترجیحی',
+                verdictHeading: 'حکم نهایی و داوری تحلیلی هوش مصنوعی:',
+
+                // Health Matrix
+                matrixTitle: 'ماتریس سلامت مالی و دسته‌بندی استراتژیک پذیرندگان (Merchant Health 4-Quadrant Matrix)',
+                matrixSub: 'دسته‌بندی هوشمند تمام پذیرندگان شبکه بر اساس حجم فروش، نرخ تبدیل و ریسک نشتی درآمد جهت اتخاذ تصمیمات مدیریتی',
+                starsTitle: '🌟 ستارگان (Stars)',
+                starsSub: 'حجم فروش بالا و نرخ تبدیل موفق بالاتر از ۵۸٪',
+                starsAct: '<strong>💡 اقدام پیشنهادی:</strong> ارائه تخفیف پلکانی کارمزد و خط پشتیبانی VIP',
+                leakTitle: '💸 در خطر نشتی (Leakage)',
+                leakSub: 'فروش بالا اما استرداد سنگین به علت عدم ارسال Verify',
+                leakAct: '<strong>⚠️ اقدام اضطراری:</strong> مداخله فنی فوری و راه‌اندازی وب‌هوک Re-Verify',
+                latTitle: '🐌 افت سوئیچ (Degrading)',
+                latSub: 'نرخ تبدیل زیر ۵۰٪ به دلیل تاخیر بالا یا خطای PSP',
+                latAct: '<strong>🔄 سوییچینگ هوشمند:</strong> هدایت خودکار تراکنش‌ها به درگاه‌های زیر ۱۵۰ms',
+                dormTitle: '💤 در حال رشد (Dormant)',
+                dormSub: 'پذیرندگان با تراکنش‌های اولیه یا زیر ۱۰۰ سشن',
+                dormAct: '<strong>📈 برنامه رشد:</strong> کمپین‌های آموزشی افزایش فروش و بسته‌های تبلیغاتی',
+
+                // Radar
+                radarTitle: 'رادار دیده‌بان و هشدارهای زودهنگام ناهنجاری (Early-Warning Anomaly Radar)',
+                pillRadarAll: 'همه رویدادها',
+                pillRadarCrit: '🔴 بحرانی',
+                pillRadarWarn: '🟡 پایش سوئیچ',
+                pillRadarGrowth: '🟢 جهش رشد',
+
+                // Leaderboard
                 merchantsTableTitle: '🏆 لیدربورد برترین پذیرندگان (Top Merchants)',
                 merchantsTableSub: 'رتبه‌بندی پذیرندگان بر اساس حجم کل فروش ناخالص (GMV)',
+                tabAll: 'همه اصناف (All)',
                 thRank: 'رتبه',
                 thMerchantKey: 'شناسه پذیرنده',
                 thCategory: 'صنف و حوزه فعالیت',
@@ -1746,16 +1790,28 @@
                 traceFormulaLabel: '📐 فرمول ریاضی محاسبه:',
                 traceSqlLabel: '💻 کوئری دقیق SQL (اجرا روی DuckDB):',
                 traceSampleLabel: '🔍 نمونه رکوردهای خام مبنای محاسبه (۱۰ رکورد):',
+<<<<<<< HEAD
                 radarTitle: '⚡ رادار دیده‌بان و هشدارهای زودهنگام ناهنجاری (Early-Warning Anomaly Radar)',
                 pillRadarAll: 'همه رویدادها',
                 pillRadarCrit: '🔴 بحرانی',
                 pillRadarWarn: '🟡 پایش سوئیچ',
                 pillRadarGrowth: '🟢 جهش رشد',
+=======
+                dossierModalTitle: 'پرونده استراتژیک و سند تصمیم‌گیری مدیرعامل (Executive AI Dossier)',
+>>>>>>> b83a802 (feat(i18n): full bilingual translation & radar/comparator synchronization for v3.8)
                 aiFabLabel: 'دستیار هوش مصنوعی',
                 aiChatTitle: 'دستیار تحلیلی زرین‌پال',
                 aiChatSub: 'اتصال زنده به ۲.۲M تراکنش (DuckDB + Gemini)',
                 aiWelcomeMsg: 'سلام! من دستیار هوش تجاری زرین‌پال هستم. آماده‌ام به هر سوالی درباره ۲.۲ میلیون تراکنش، نشتی‌های مالی، رفتار خریداران و بهینه‌سازی فروش پاسخ بدم. چه تحلیلی نیاز دارید؟',
                 aiInputPlaceholder: 'سوال تحلیلی خود را بنویسید...',
+                aiChip1: '💸 علت نشتی درآمد؟',
+                aiChip2: '🏆 پرفروش‌ترین صنف؟',
+                aiChip3: '🗺️ بهترین درگاه PSP؟',
+                aiChip4: '🚀 راهکار افزایش تبدیل؟',
+                aiChip1Prompt: 'بزرگترین نشتی درآمد مربوط به چیست؟',
+                aiChip2Prompt: 'کدام صنف بیشترین فروش ناخالص را دارد؟',
+                aiChip3Prompt: 'عملکرد درگاه‌های مختلف PSP چگونه است؟',
+                aiChip4Prompt: 'راهکار فوری برای افزایش نرخ تبدیل چیست؟',
                 footerText: 'توسعه یافته بر بستر معماری پرسرعت DuckDB OLAP برای چالش بزرگ هکاتون زرین‌پال | پایگاه داده حاوی ۲.۲۱ میلیون رکورد تراکنش واقعی'
             },
             en: {
@@ -1766,6 +1822,7 @@
                 statusPill: '2,213,289 Live Records (DuckDB OLAP)',
                 themeDark: 'Light Mode',
                 themeLight: 'Dark Mode',
+                dossierBtn: 'Executive AI Dossier',
                 exportBtn: 'Export Report',
                 filterLabel: '⚡ Real-Time Data Filter:',
                 allCategories: 'All Categories (All 5 Categories)',
@@ -1808,8 +1865,51 @@
                 simRetryLabel: 'In-Session Retry Boost Rate:',
                 simLatencyLabel: 'Peak Latency & Token Optimization:',
                 simResultLabel: 'Estimated Additional Revenue:',
+                
+                // Deep Comparator
+                compareTitle: 'Side-by-Side Deep Comparator & Analytical AI Judge',
+                compareSub: 'Live head-to-head benchmarking between two categories, merchants, or PSP gateways with AI verdict over 2.21M records',
+                cmpModeCat: 'Category vs Category',
+                cmpModeMerch: 'Merchant vs Merchant',
+                cmpModePsp: 'Gateway vs Gateway (PSP)',
+                lblEntityA: '🔵 Entity A (Benchmark Base):',
+                lblEntityB: '🟡 Entity B (Comparison Target):',
+                txtRunCmpBtn: 'Run Deep AI Comparison',
+                lblCmpGmv: 'Gross Sales (GMV)',
+                lblCmpSr: 'Conversion Rate',
+                lblCmpLoss: 'Unverified Loss',
+                lblCmpTicket: 'Avg Ticket Size',
+                lblCmpLat: 'Avg Latency',
+                lblCmpPsp: 'Top Gateway',
+                verdictHeading: 'Executive AI Decision Verdict:',
+
+                // Health Matrix
+                matrixTitle: 'Merchant Health 4-Quadrant Strategic Matrix (BCG)',
+                matrixSub: 'Intelligent cohort segmentation of all 2,062 merchants by sales volume, conversion rate, and revenue leakage risk',
+                starsTitle: '🌟 Growth Leaders (Stars)',
+                starsSub: 'High GMV sales volume and conversion rate above 58%',
+                starsAct: '<strong>💡 Recommendation:</strong> Tiered fee discounts and dedicated VIP support',
+                leakTitle: '💸 Revenue Leakage Risk',
+                leakSub: 'High sales volume with severe refunds due to missing Verify API',
+                leakAct: '<strong>⚠️ Urgent Action:</strong> Immediate outreach & automated Re-Verify webhook',
+                latTitle: '🐌 Switch Degraded (Degrading)',
+                latSub: 'Sub-50% conversion caused by high gateway latency or PSP errors',
+                latAct: '<strong>🔄 Smart Switch:</strong> Automatic routing to sub-150ms stable PSP gateways',
+                dormTitle: '💤 Emerging & Dormant (Dormant)',
+                dormSub: 'Early-stage merchants with fewer than 100 purchase sessions',
+                dormAct: '<strong>📈 Growth Plan:</strong> Educational marketing campaigns and sales toolkits',
+
+                // Radar
+                radarTitle: 'Real-Time Early-Warning & Anomaly Detection Radar',
+                pillRadarAll: 'All Events',
+                pillRadarCrit: '🔴 Critical',
+                pillRadarWarn: '🟡 Switch Watch',
+                pillRadarGrowth: '🟢 Growth Spikes',
+
+                // Leaderboard
                 merchantsTableTitle: '🏆 Top Merchants Leaderboard',
                 merchantsTableSub: 'Ranked by total verified sales volume (GMV)',
+                tabAll: 'All Categories (All)',
                 thRank: '#',
                 thMerchantKey: 'Merchant ID',
                 thCategory: 'Business Category',
@@ -1845,21 +1945,38 @@
                 traceFormulaLabel: '📐 Mathematical Formula:',
                 traceSqlLabel: '💻 Exact SQL Query (DuckDB Engine):',
                 traceSampleLabel: '🔍 Raw Sample Rows from Source (10 Records):',
+<<<<<<< HEAD
                 radarTitle: '⚡ Real-Time Early-Warning & Anomaly Detection Radar',
                 pillRadarAll: 'All Events',
                 pillRadarCrit: '🔴 Critical',
                 pillRadarWarn: '🟡 Switch Watch',
                 pillRadarGrowth: '🟢 Growth Spikes',
+=======
+                dossierModalTitle: 'Executive AI Strategic Dossier & Decision Briefing',
+>>>>>>> b83a802 (feat(i18n): full bilingual translation & radar/comparator synchronization for v3.8)
                 aiFabLabel: 'AI Co-Pilot Assistant',
                 aiChatTitle: 'ZarinPal AI Analytics Co-Pilot',
                 aiChatSub: 'Live Connection to 2.2M Txs (DuckDB + Gemini)',
                 aiWelcomeMsg: 'Hello! I am your ZarinPal AI Analytics Co-Pilot. I can answer complex questions about 2.2M transactions, financial leakage, buyer loyalty cohorts, and growth strategies. What would you like to analyze?',
                 aiInputPlaceholder: 'Ask an analytical question...',
+                aiChip1: '💸 Revenue Leakage Cause?',
+                aiChip2: '🏆 Top Category Share?',
+                aiChip3: '🗺️ Best PSP Gateway?',
+                aiChip4: '🚀 Conversion Boost Plan?',
+                aiChip1Prompt: 'What is the biggest root cause of revenue leakage?',
+                aiChip2Prompt: 'Which business category has the highest sales volume?',
+                aiChip3Prompt: 'What is the performance comparison across PSP gateways?',
+                aiChip4Prompt: 'What is the immediate action plan to boost conversion?',
                 footerText: 'Engineered with high-speed DuckDB OLAP architecture for ZarinPal Hackathon Challenge | Real dataset of 2.21M transaction records'
             }
         };
 
         const CATEGORY_TRANSLATIONS = {
+            "خدمات شبکه‌های کامپیوتری و اینترنت": "Computer & Network Services",
+            "مراکز آموزشی مجازی": "Virtual Educational Centers",
+            "کیف و کفش فروشی": "Bags & Footwear Store",
+            "فروشگاه لوازم آرایشی و بهداشتی": "Cosmetics & Beauty Store",
+            "ارائه دهنده خدمات اینترنت": "Internet Service Providers (ISP)",
             "فروشگاه لوازم خانگی و صوتی تصویری": "Home Appliances & Electronics",
             "پوشاک، مد و کیف و کفش": "Fashion, Apparel & Footwear",
             "خدمات شبکه، هاستینگ و فناوری اطلاعات": "Network, Hosting & IT Services",
@@ -1893,7 +2010,11 @@
             localStorage.setItem('zarin_lang', currentLang);
             applyLanguage();
             populateCategoryDropdown();
+            populateCategoryTabs();
             populateMerchantDropdown(document.getElementById('categoryFilter').value);
+            populateCompareDropdowns();
+            loadHealthMatrix();
+            loadAnomaliesRadar();
             loadDashboardData();
         }
 
@@ -1918,6 +2039,7 @@
             setT('txtLogoTitle', dict.logoTitle);
             setT('txtLogoSub', dict.logoSub);
             setT('txtStatusPill', dict.statusPill);
+            setT('txtDossierBtn', dict.dossierBtn);
             setT('exportBtnText', dict.exportBtn);
 
             const isDark = document.body.getAttribute('data-theme') === 'dark';
@@ -1970,8 +2092,56 @@
             setT('txtSimLatencyLabel', dict.simLatencyLabel);
             setT('txtSimResultLabel', dict.simResultLabel);
 
+            // Deep Comparator
+            setT('txtCompareTitle', `<span>⚖️</span> ${dict.compareTitle}`);
+            setT('txtCompareSub', dict.compareSub);
+            setT('cmpModeCat', dict.cmpModeCat);
+            setT('cmpModeMerch', dict.cmpModeMerch);
+            setT('cmpModePsp', dict.cmpModePsp);
+            setT('lblEntityA', dict.lblEntityA);
+            setT('lblEntityB', dict.lblEntityB);
+            setT('txtRunCmpBtn', dict.txtRunCmpBtn);
+            setT('lblCmpGmvA', dict.lblCmpGmv);
+            setT('lblCmpGmvB', dict.lblCmpGmv);
+            setT('lblCmpSrA', dict.lblCmpSr);
+            setT('lblCmpSrB', dict.lblCmpSr);
+            setT('lblCmpLossA', dict.lblCmpLoss);
+            setT('lblCmpLossB', dict.lblCmpLoss);
+            setT('lblCmpTicketA', dict.lblCmpTicket);
+            setT('lblCmpTicketB', dict.lblCmpTicket);
+            setT('lblCmpLatA', dict.lblCmpLat);
+            setT('lblCmpLatB', dict.lblCmpLat);
+            setT('lblCmpPspA', dict.lblCmpPsp);
+            setT('lblCmpPspB', dict.lblCmpPsp);
+            setT('txtVerdictHeading', dict.verdictHeading);
+
+            // Health Matrix
+            setT('txtMatrixTitle', `<span>🎯</span> ${dict.matrixTitle}`);
+            setT('txtMatrixSub', dict.matrixSub);
+            setT('txtStarsTitle', dict.starsTitle);
+            setT('subStars', dict.starsSub);
+            setT('actStars', dict.starsAct);
+            setT('txtLeakTitle', dict.leakTitle);
+            setT('subLeak', dict.leakSub);
+            setT('actLeak', dict.leakAct);
+            setT('txtLatTitle', dict.latTitle);
+            setT('subLat', dict.latSub);
+            setT('actLat', dict.latAct);
+            setT('txtDormTitle', dict.dormTitle);
+            setT('subDorm', dict.dormSub);
+            setT('actDorm', dict.dormAct);
+
+            // Radar
+            setT('txtRadarTitle', `<span class="pulsing-radar-dot"></span> ⚡ ${dict.radarTitle}`);
+            setT('pillRadarAll', dict.pillRadarAll);
+            setT('pillRadarCrit', dict.pillRadarCrit);
+            setT('pillRadarWarn', dict.pillRadarWarn);
+            setT('pillRadarGrowth', dict.pillRadarGrowth);
+
+            // Leaderboard
             setT('txtMerchantsTableTitle', dict.merchantsTableTitle);
             setT('txtMerchantsTableSub', dict.merchantsTableSub);
+            setT('tabAll', dict.tabAll);
             setT('thRank', dict.thRank);
             setT('thMerchantKey', dict.thMerchantKey);
             setT('thCategory', dict.thCategory);
@@ -1995,12 +2165,17 @@
             setT('txtTraceFormulaLabel', dict.traceFormulaLabel);
             setT('txtTraceSqlLabel', dict.traceSqlLabel);
             setT('txtTraceSampleLabel', dict.traceSampleLabel);
+            setT('modalDossierTitle', `<span>🏛️</span> ${dict.dossierModalTitle}`);
             
             // AI Chatbot UI text
             setT('txtAiFabLabel', dict.aiFabLabel);
             setT('txtAiChatTitle', dict.aiChatTitle);
             setT('txtAiChatSub', dict.aiChatSub);
             setT('txtAiWelcomeMsg', dict.aiWelcomeMsg);
+            setT('aiChip1', dict.aiChip1);
+            setT('aiChip2', dict.aiChip2);
+            setT('aiChip3', dict.aiChip3);
+            setT('aiChip4', dict.aiChip4);
             
             const aiInp = document.getElementById('aiChatInput');
             if (aiInp && dict.aiInputPlaceholder) aiInp.placeholder = dict.aiInputPlaceholder;
@@ -2200,7 +2375,7 @@
                 updateSimulation();
 
                 // 3. Actionable Insights
-                const iRes = await fetch(`/api/actionable-insights${qs}`);
+                const iRes = await fetch(`/api/actionable-insights${qs ? qs + '&' : '?'}lang=${currentLang}`);
                 const iData = await iRes.json();
                 renderInsights(iData.insights);
 
@@ -2419,7 +2594,7 @@
             const dict = I18N[currentLang];
 
             const cats = bData.categories || [];
-            const labels = cats.map(c => currentLang === 'en' ? (c.category_title_en || c.category_title) : c.category_title);
+            const labels = cats.map(c => currentLang === 'en' ? (c.category_title_en || getTranslatedCategory(c.category_title)) : c.category_title);
             const gmvShares = cats.map(c => c.gmv_share_pct);
             const successRates = cats.map(c => c.success_rate);
 
@@ -3193,6 +3368,9 @@
         window.addEventListener('DOMContentLoaded', async () => {
             applyLanguage();
             await initFilterDropdowns();
+            populateCompareDropdowns();
+            loadHealthMatrix();
+            loadAnomaliesRadar();
             await loadDashboardData();
         });
     </script>
